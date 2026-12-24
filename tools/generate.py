@@ -31,24 +31,24 @@ THEME_LIGHT = {
     "label": "Minas Tirith",
     "mode": "light",
     "seeds": {
-        "background": "#f6f7f9",
-        "foreground": "#1c222b",
-        "primary": "#1d4f8a",
-        "primaryForeground": "#f9fbfd",
-        "codeForeground": "#6e4d12",
-        "sidebar": "#eceff4",
-        "card": "#f0f2f6",
-        "homeGlow": "#4a7eb824",
-        "border": "#2c384a1f",
-        "cardBorder": "#2c384a29",
-        "link": "#1b5c94",
-        "success": "#246942",
-        "warning": "#915808",
-        "error": "#b5332b",
-        "sidebarStrong": "#e2e7ef",
-        "cardStrong": "#e7ebf2",
-        "borderStrong": "#222e4045",
-        "cardBorderStrong": "#222e4054",
+        "background": "#eaedf2",
+        "foreground": "#191f28",
+        "primary": "#1a477d",
+        "primaryForeground": "#f6f8fb",
+        "codeForeground": "#63440e",
+        "sidebar": "#dfe4ec",
+        "card": "#e4e8f0",
+        "homeGlow": "#4070a824",
+        "border": "#26314224",
+        "cardBorder": "#2631422e",
+        "link": "#175285",
+        "success": "#1f5e3b",
+        "warning": "#824f05",
+        "error": "#a62d26",
+        "sidebarStrong": "#d5dce6",
+        "cardStrong": "#dbe1eb",
+        "borderStrong": "#1e293b4a",
+        "cardBorderStrong": "#1e293b59",
     },
     "syntax": {
         "comment": "#5b6676",
@@ -79,7 +79,7 @@ THEME_LIGHT = {
         "chat": {
             "src": "assets/minas-tirith-light-chat.svg",
             "rendering": "auto",
-            "opacity": 0.42,
+            "opacity": 0.34,
         },
     },
 }
@@ -290,7 +290,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     stars_xml = build_stars() if is_dark else ""
     birds_xml = "" if is_dark else build_birds()
 
-    base_bg = "#0c1017" if is_dark else "#f6f7f9"
+    base_bg = "#0c1017" if is_dark else "#eaedf2"
     img_filter = "" if is_dark else ' filter="url(#dayRichness)"'
 
     if surface == "home":
@@ -368,9 +368,9 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     <filter id="dayRichness" color-interpolation-filters="sRGB">
       <feColorMatrix type="saturate" values="1.10" result="sat"/>
       <feComponentTransfer in="sat">
-        <feFuncR type="linear" slope="1.03" intercept="-0.02"/>
-        <feFuncG type="linear" slope="1.03" intercept="-0.02"/>
-        <feFuncB type="linear" slope="1.04" intercept="-0.01"/>
+        <feFuncR type="linear" slope="0.92" intercept="-0.01"/>
+        <feFuncG type="linear" slope="0.92" intercept="-0.01"/>
+        <feFuncB type="linear" slope="0.93" intercept="-0.01"/>
       </feComponentTransfer>
     </filter>
 
