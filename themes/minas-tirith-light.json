@@ -1,0 +1,57 @@
+{
+  "id": "minas-tirith-light",
+  "label": "Minas Tirith",
+  "mode": "light",
+  "seeds": {
+    "background": "#f6f7f9",
+    "foreground": "#1c222b",
+    "primary": "#1d4f8a",
+    "primaryForeground": "#f9fbfd",
+    "codeForeground": "#6e4d12",
+    "sidebar": "#eceff4",
+    "card": "#f0f2f6",
+    "homeGlow": "#4a7eb824",
+    "border": "#2c384a1f",
+    "cardBorder": "#2c384a29",
+    "link": "#1b5c94",
+    "success": "#246942",
+    "warning": "#915808",
+    "error": "#b5332b",
+    "sidebarStrong": "#e2e7ef",
+    "cardStrong": "#e7ebf2",
+    "borderStrong": "#222e4045",
+    "cardBorderStrong": "#222e4054"
+  },
+  "syntax": {
+    "comment": "#5b6676",
+    "punctuation": "#525c6b",
+    "property": "#1b5c94",
+    "deleted": "#b5332b",
+    "inserted": "#246942",
+    "tag": "#1d4f8a",
+    "constant": "#874e0c",
+    "number": "#915808",
+    "string": "#266944",
+    "attrName": "#6e4d12",
+    "builtin": "#186475",
+    "operator": "#6b4f2e",
+    "variable": "#1c222b",
+    "attrValue": "#266944",
+    "keyword": "#683c8a",
+    "function": "#1d4f8a",
+    "className": "#6e4d12",
+    "regex": "#9e3357"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/minas-tirith-light-home.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/minas-tirith-light-chat.svg",
+      "rendering": "auto",
+      "opacity": 0.42
+    }
+  }
+}
