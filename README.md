@@ -2,6 +2,12 @@
 
 A paired **Light & Dark** Antigravity UI theme set at the seven-tiered White City of Gondor — crisp limestone ivory and royal Gondor blue by day, moonlit storm-slate and blazing beacon-fire amber by night, backed by photorealistic animated SVG wallpapers.
 
+| Light Mode | Dark Mode |
+| :---: | :---: |
+| ![Minas Tirith — Light](docs/preview-light.jpg) | ![Minas Tirith — Dark](docs/preview-dark.jpg) |
+
+*Static previews — inside Antigravity, Gondor banners flutter in the mountain wind by day, and by night the Beacons of Gondor ignite peak-by-peak along the White Mountains toward Rohan.*
+
 ## What's Inside
 
 - **Light Mode (`minas-tirith-light`)** — Bright limestone ivory (`#f6f7f9`), deep slate ink (`#1c222b`), royal Gondor blue primary (`#1d4f8a`), bronze-steel inline code (`#6e4d12`), and crisp mountain-sky links (`#1b5c94`).
@@ -17,7 +23,7 @@ All color pairs pass WCAG 2.1 contrast checks automatically, all four SVGs stay 
 
 ### Option 1: From a Release Zip (Easiest)
 
-1. Download `minas-tirith-theme.zip` from the [Releases](https://github.com/devicenul/minas-tirith-agy-theme/releases) page.
+1. Download `minas-tirith-theme.zip` from the [Releases](https://github.com/devicenul/minas-tirith-agy-theme/releases) page — or grab all nine realms in one install with the [Middle-earth Theme Bundle (`devicenul/lotr-agy-theme`)](https://github.com/devicenul/lotr-agy-theme).
 2. Unzip it into your Antigravity plugins folder so you end up with:
    ```text
    ~/.gemini/config/plugins/minas-tirith/
