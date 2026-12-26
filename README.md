@@ -10,7 +10,7 @@ A paired **Light & Dark** Antigravity UI theme set at the seven-tiered White Cit
 
 ## What's Inside
 
-- **Light Mode (`minas-tirith-light`)** — Bright limestone ivory (`#f6f7f9`), deep slate ink (`#1c222b`), royal Gondor blue primary (`#1d4f8a`), bronze-steel inline code (`#6e4d12`), and crisp mountain-sky links (`#1b5c94`).
+- **Light Mode (`minas-tirith-light`)** — Bright limestone ivory (`#eaedf2`), deep slate ink (`#191f28`), royal Gondor blue primary (`#1a477d`), bronze-steel inline code (`#63440e`), and crisp mountain-sky links (`#175285`).
   - Soft fractal-noise mountain clouds drifting behind Mount Mindolluin and the White Mountains.
   - Tiny white Gondor banners fluttering along the battlements and distant white birds/eagles gliding in the upper sky.
 - **Dark Mode (`minas-tirith-dark`)** — Midnight storm-slate (`#0c1017`), cool silver-white text (`#e4eaf2`), beacon-fire amber primary (`#f09432`), torchlight-gold inline code (`#f5cf7d`), and moonlit steel-blue links (`#84bde8`).
