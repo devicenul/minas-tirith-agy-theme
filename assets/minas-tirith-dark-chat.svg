@@ -31,6 +31,11 @@
       <stop offset="45%" stop-color="#e88224" stop-opacity="0.30"/>
       <stop offset="100%" stop-color="#9e3808" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="shootingStarTail" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f4f9ff" stop-opacity="0.92"/>
+      <stop offset="30%" stop-color="#c8e2ff" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#8eb8eb" stop-opacity="0"/>
+    </linearGradient>
 
     <!-- Surface Fade -->
     <radialGradient id="chatVignette" cx="50%" cy="48%" r="74%">
@@ -79,6 +84,85 @@
       64% { transform: scale(0.92); opacity: 0.86; }
       84% { transform: scale(1.04); opacity: 0.98; }
     }
+    @keyframes beacon1 {
+      0%, 8% { opacity: 0; transform: scale(0.75); }
+      10.5% { opacity: 1; transform: scale(1.18); }
+      13%, 80% { opacity: 0.95; transform: scale(1); }
+      90%, 100% { opacity: 0; transform: scale(0.85); }
+    }
+    @keyframes beacon2 {
+      0%, 14% { opacity: 0; transform: scale(0.75); }
+      16.5% { opacity: 1; transform: scale(1.18); }
+      19%, 82% { opacity: 0.95; transform: scale(1); }
+      91%, 100% { opacity: 0; transform: scale(0.85); }
+    }
+    @keyframes beacon3 {
+      0%, 23% { opacity: 0; transform: scale(0.75); }
+      25.5% { opacity: 1; transform: scale(1.18); }
+      28%, 84% { opacity: 0.95; transform: scale(1); }
+      92%, 100% { opacity: 0; transform: scale(0.85); }
+    }
+    @keyframes beacon4 {
+      0%, 30% { opacity: 0; transform: scale(0.75); }
+      32.5% { opacity: 1; transform: scale(1.18); }
+      35%, 86% { opacity: 0.95; transform: scale(1); }
+      93%, 100% { opacity: 0; transform: scale(0.85); }
+    }
+    @keyframes beacon5 {
+      0%, 40% { opacity: 0; transform: scale(0.75); }
+      42.5% { opacity: 1; transform: scale(1.18); }
+      45%, 88% { opacity: 0.95; transform: scale(1); }
+      94%, 100% { opacity: 0; transform: scale(0.85); }
+    }
+    @keyframes beacon6 {
+      0%, 49% { opacity: 0; transform: scale(0.75); }
+      51.5% { opacity: 1; transform: scale(1.18); }
+      54%, 90% { opacity: 0.95; transform: scale(1); }
+      96%, 100% { opacity: 0; transform: scale(0.85); }
+    }
+    .beacon-1 { transform-box: fill-box; transform-origin: center; animation: beacon1 70s ease-in-out infinite -7s; }
+    .beacon-2 { transform-box: fill-box; transform-origin: center; animation: beacon2 70s ease-in-out infinite -7s; }
+    .beacon-3 { transform-box: fill-box; transform-origin: center; animation: beacon3 70s ease-in-out infinite -7s; }
+    .beacon-4 { transform-box: fill-box; transform-origin: center; animation: beacon4 70s ease-in-out infinite -7s; }
+    .beacon-5 { transform-box: fill-box; transform-origin: center; animation: beacon5 70s ease-in-out infinite -7s; }
+    .beacon-6 { transform-box: fill-box; transform-origin: center; animation: beacon6 70s ease-in-out infinite -7s; }
+    @keyframes beaconSparkGate1 {
+      0%, 11% { opacity: 0; }
+      14%, 79% { opacity: 1; }
+      88%, 100% { opacity: 0; }
+    }
+    @keyframes beaconSparkGate2 {
+      0%, 17% { opacity: 0; }
+      20%, 81% { opacity: 1; }
+      89%, 100% { opacity: 0; }
+    }
+    @keyframes beaconSparkA {
+      0% { transform: translate(0px, 0px) scale(0.7); opacity: 0; }
+      14% { opacity: 0.72; }
+      45% { transform: translate(-14px, -16px) scale(1.05); opacity: 0.58; }
+      78% { transform: translate(-24px, -31px) scale(0.82); opacity: 0.24; }
+      100% { transform: translate(-38px, -44px) scale(0.45); opacity: 0; }
+    }
+    @keyframes beaconSparkB {
+      0% { transform: translate(0px, 0px) scale(0.65); opacity: 0; }
+      16% { opacity: 0.66; }
+      48% { transform: translate(-10px, -18px) scale(1.0); opacity: 0.52; }
+      80% { transform: translate(-26px, -32px) scale(0.78); opacity: 0.20; }
+      100% { transform: translate(-36px, -46px) scale(0.42); opacity: 0; }
+    }
+    .beacon-spark-gate-1 { animation: beaconSparkGate1 70s ease-in-out infinite -7s; }
+    .beacon-spark-gate-2 { animation: beaconSparkGate2 70s ease-in-out infinite -7s; }
+    .beacon-spark-a { transform-box: fill-box; transform-origin: center; animation: beaconSparkA 6.7s ease-out infinite -1.9s; }
+    .beacon-spark-b { transform-box: fill-box; transform-origin: center; animation: beaconSparkB 8.3s ease-out infinite -4.3s; }
+    /* Faint Shooting Star High Above Mindolluin (47s cycle, -11s delay, ~1.3s streak) */
+    @keyframes shootingStar {
+      0%, 38.0% { transform: translate(0px, 0px); opacity: 0; }
+      38.6% { transform: translate(-36px, 13.5px); opacity: 0.78; }
+      39.9% { transform: translate(-128px, 48px); opacity: 0.58; }
+      40.8%, 100% { transform: translate(-185px, 69px); opacity: 0; }
+    }
+    .shooting-star-streak { animation: shootingStar 47s linear infinite -11s; }
+    .calm-only { display: none; }
     .beacon-ambient { opacity: 0.85; }
     .star-twinkle { transform-box: fill-box; transform-origin: center; animation: starTwinkle 5.4s ease-in-out infinite; }
     .mist-drift { animation: mistDrift 53s ease-in-out infinite; }
@@ -91,6 +175,9 @@
     @media (prefers-reduced-motion: reduce) {
       * { animation: none !important; }
       .torch-a, .torch-b, .torch-c { opacity: 0.85; }
+      .beacon-1, .beacon-2, .beacon-3, .beacon-4, .beacon-5, .beacon-6 { opacity: 0.92; transform: none; }
+      .beacon-spark-a, .beacon-spark-b { opacity: 0; display: none; }
+      .shooting-star-streak { opacity: 0; display: none; }
       .beacon-ambient { opacity: 0.72; }
       .star-twinkle { opacity: 0.8; }
       .mist-drift { opacity: 0.58; }
@@ -109,21 +196,30 @@
 
     <!-- 3. Starlit Sky & Drifting High Mountain Mist -->
     <g id="night-sky-fx" style="mix-blend-mode:screen">
-      <circle cx="68" cy="42" r="1.2" fill="#edf4ff" class="star-twinkle" style="animation-duration:4.7s;animation-delay:-0.6s"/>
+      <circle cx="68" cy="62" r="1.2" fill="#edf4ff" class="star-twinkle" style="animation-duration:4.7s;animation-delay:-0.6s"/>
       <circle cx="144" cy="86" r="1.0" fill="#edf4ff" class="star-twinkle" style="animation-duration:6.1s;animation-delay:-2.9s"/>
-      <circle cx="218" cy="34" r="1.3" fill="#edf4ff" class="star-twinkle" style="animation-duration:5.3s;animation-delay:-1.4s"/>
+      <circle cx="218" cy="56" r="1.3" fill="#edf4ff" class="star-twinkle" style="animation-duration:5.3s;animation-delay:-1.4s"/>
       <circle cx="292" cy="108" r="1.0" fill="#edf4ff" class="star-twinkle" style="animation-duration:7.1s;animation-delay:-4.2s"/>
       <circle cx="366" cy="52" r="1.2" fill="#edf4ff" class="star-twinkle" style="animation-duration:4.3s;animation-delay:-3.1s"/>
-      <circle cx="442" cy="28" r="1.1" fill="#edf4ff" class="star-twinkle" style="animation-duration:5.9s;animation-delay:-0.9s"/>
+      <circle cx="442" cy="54" r="1.1" fill="#edf4ff" class="star-twinkle" style="animation-duration:5.9s;animation-delay:-0.9s"/>
       <circle cx="518" cy="92" r="1.0" fill="#edf4ff" class="star-twinkle" style="animation-duration:6.7s;animation-delay:-2.3s"/>
-      <circle cx="594" cy="44" r="1.3" fill="#edf4ff" class="star-twinkle" style="animation-duration:5.1s;animation-delay:-3.8s"/>
+      <circle cx="594" cy="64" r="1.3" fill="#edf4ff" class="star-twinkle" style="animation-duration:5.1s;animation-delay:-3.8s"/>
       <circle cx="668" cy="76" r="1.0" fill="#edf4ff" class="star-twinkle" style="animation-duration:7.3s;animation-delay:-1.7s"/>
-      <circle cx="742" cy="32" r="1.2" fill="#edf4ff" class="star-twinkle" style="animation-duration:4.9s;animation-delay:-4.5s"/>
+      <circle cx="742" cy="58" r="1.2" fill="#edf4ff" class="star-twinkle" style="animation-duration:4.9s;animation-delay:-4.5s"/>
       <circle cx="108" cy="162" r="0.9" fill="#edf4ff" class="star-twinkle" style="animation-duration:6.3s;animation-delay:-2.1s"/>
       <circle cx="254" cy="178" r="1.0" fill="#edf4ff" class="star-twinkle" style="animation-duration:5.5s;animation-delay:-0.4s"/>
       <circle cx="398" cy="146" r="0.9" fill="#edf4ff" class="star-twinkle" style="animation-duration:6.9s;animation-delay:-3.6s"/>
       <circle cx="556" cy="152" r="0.9" fill="#edf4ff" class="star-twinkle" style="animation-duration:4.6s;animation-delay:-1.9s"/>
-      <circle cx="866" cy="36" r="1.1" fill="#edf4ff" class="star-twinkle" style="animation-duration:5.7s;animation-delay:-2.8s"/>
+      <circle cx="866" cy="60" r="1.1" fill="#edf4ff" class="star-twinkle" style="animation-duration:5.7s;animation-delay:-2.8s"/>
+      <!-- Faint shooting star above Mindolluin -->
+      <g id="shooting-star" opacity="0.62" class="calm-hide">
+        <g transform="translate(620,80)">
+          <g class="shooting-star-streak">
+            <line x1="0" y1="0" x2="62" y2="-23" stroke="url(#shootingStarTail)" stroke-width="1.35" stroke-linecap="round"/>
+            <circle cx="0" cy="0" r="1.45" fill="#f7fbff"/>
+          </g>
+        </g>
+      </g>
     </g>
     <g id="mountain-mist" opacity="0.52" style="mix-blend-mode:screen">
         <ellipse cx="195" cy="340" rx="175" ry="28" fill="url(#mountainMistGrad)" class="mist-drift" style="animation-duration:47.3s;animation-delay:-11.4s"/>
@@ -181,21 +277,43 @@
 
     <!-- 5. The Beacons of Gondor -->
     <g id="beacons-of-gondor" opacity="0.52" style="mix-blend-mode:screen">
-      <g id="beacon-halos">
-        <g class="beacon-ambient"><circle cx="828" cy="198" r="34" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:1.63s;animation-delay:-0.41s"/></g>
-        <g class="beacon-ambient"><circle cx="840" cy="108" r="28" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:2.11s;animation-delay:-1.17s"/></g>
-        <g class="beacon-ambient"><circle cx="462" cy="250" r="26" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:1.87s;animation-delay:-0.73s"/></g>
-        <g class="beacon-ambient"><circle cx="322" cy="294" r="22" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:2.33s;animation-delay:-1.61s"/></g>
-        <g class="beacon-ambient"><circle cx="116" cy="354" r="19" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:1.73s;animation-delay:-0.94s"/></g>
-        <g class="beacon-ambient"><circle cx="36" cy="368" r="15" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:2.51s;animation-delay:-1.89s"/></g>
+      <g id="beacon-halos" class="calm-hide">
+        <g class="beacon-1"><circle cx="828" cy="198" r="34" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:1.63s;animation-delay:-0.41s"/></g>
+        <g class="beacon-2"><circle cx="840" cy="108" r="28" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:2.11s;animation-delay:-1.17s"/></g>
+        <g class="beacon-3"><circle cx="462" cy="250" r="26" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:1.87s;animation-delay:-0.73s"/></g>
+        <g class="beacon-4"><circle cx="322" cy="294" r="22" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:2.33s;animation-delay:-1.61s"/></g>
+        <g class="beacon-5"><circle cx="116" cy="354" r="19" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:1.73s;animation-delay:-0.94s"/></g>
+        <g class="beacon-6"><circle cx="36" cy="368" r="15" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:2.51s;animation-delay:-1.89s"/></g>
       </g>
-      <g id="beacon-cores" filter="url(#blurTight)">
-        <g class="beacon-ambient"><ellipse cx="828" cy="197" rx="6.2" ry="8.4" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:1.39s;animation-delay:-0.83s"/></g>
-        <g class="beacon-ambient"><ellipse cx="840" cy="107" rx="5.2" ry="7.0" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:1.79s;animation-delay:-0.52s"/></g>
-        <g class="beacon-ambient"><ellipse cx="462" cy="249" rx="4.6" ry="6.2" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:1.57s;animation-delay:-1.11s"/></g>
-        <g class="beacon-ambient"><ellipse cx="322" cy="293" rx="4.0" ry="5.4" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:1.99s;animation-delay:-0.29s"/></g>
-        <g class="beacon-ambient"><ellipse cx="116" cy="353" rx="3.5" ry="4.7" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:1.49s;animation-delay:-0.67s"/></g>
-        <g class="beacon-ambient"><ellipse cx="36" cy="367" rx="2.8" ry="3.8" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:2.19s;animation-delay:-1.34s"/></g>
+      <g id="beacon-cores" class="calm-hide" filter="url(#blurTight)">
+        <g class="beacon-1"><ellipse cx="828" cy="197" rx="6.2" ry="8.4" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:1.39s;animation-delay:-0.83s"/></g>
+        <g class="beacon-2"><ellipse cx="840" cy="107" rx="5.2" ry="7.0" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:1.79s;animation-delay:-0.52s"/></g>
+        <g class="beacon-3"><ellipse cx="462" cy="249" rx="4.6" ry="6.2" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:1.57s;animation-delay:-1.11s"/></g>
+        <g class="beacon-4"><ellipse cx="322" cy="293" rx="4.0" ry="5.4" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:1.99s;animation-delay:-0.29s"/></g>
+        <g class="beacon-5"><ellipse cx="116" cy="353" rx="3.5" ry="4.7" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:1.49s;animation-delay:-0.67s"/></g>
+        <g class="beacon-6"><ellipse cx="36" cy="367" rx="2.8" ry="3.8" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:2.19s;animation-delay:-1.34s"/></g>
+      </g>
+      <g id="beacon-sparks" class="calm-hide">
+        <g class="beacon-spark-gate-1"><g class="beacon-spark-a"><circle cx="828" cy="195" r="3.4" fill="url(#beaconHalo)" opacity="0.65"/><circle cx="828" cy="195" r="1.25" fill="#ffe6a0"/></g></g>
+        <g class="beacon-spark-gate-2"><g class="beacon-spark-b"><circle cx="840" cy="105" r="3.0" fill="url(#beaconHalo)" opacity="0.60"/><circle cx="840" cy="105" r="1.10" fill="#ffd27a"/></g></g>
+      </g>
+      <g id="beacons-calm" class="calm-only">
+        <g id="beacon-halos-calm">
+          <g class="beacon-ambient"><circle cx="828" cy="198" r="34" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:1.63s;animation-delay:-0.41s"/></g>
+          <g class="beacon-ambient"><circle cx="840" cy="108" r="28" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:2.11s;animation-delay:-1.17s"/></g>
+          <g class="beacon-ambient"><circle cx="462" cy="250" r="26" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:1.87s;animation-delay:-0.73s"/></g>
+          <g class="beacon-ambient"><circle cx="322" cy="294" r="22" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:2.33s;animation-delay:-1.61s"/></g>
+          <g class="beacon-ambient"><circle cx="116" cy="354" r="19" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:1.73s;animation-delay:-0.94s"/></g>
+          <g class="beacon-ambient"><circle cx="36" cy="368" r="15" fill="url(#beaconHalo)" class="beacon-halo-flicker" style="animation-duration:2.51s;animation-delay:-1.89s"/></g>
+        </g>
+        <g id="beacon-cores-calm" filter="url(#blurTight)">
+          <g class="beacon-ambient"><ellipse cx="828" cy="197" rx="6.2" ry="8.4" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:1.39s;animation-delay:-0.83s"/></g>
+          <g class="beacon-ambient"><ellipse cx="840" cy="107" rx="5.2" ry="7.0" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:1.79s;animation-delay:-0.52s"/></g>
+          <g class="beacon-ambient"><ellipse cx="462" cy="249" rx="4.6" ry="6.2" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:1.57s;animation-delay:-1.11s"/></g>
+          <g class="beacon-ambient"><ellipse cx="322" cy="293" rx="4.0" ry="5.4" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:1.99s;animation-delay:-0.29s"/></g>
+          <g class="beacon-ambient"><ellipse cx="116" cy="353" rx="3.5" ry="4.7" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:1.49s;animation-delay:-0.67s"/></g>
+          <g class="beacon-ambient"><ellipse cx="36" cy="367" rx="2.8" ry="3.8" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:2.19s;animation-delay:-1.34s"/></g>
+        </g>
       </g>
     </g>
   </g>

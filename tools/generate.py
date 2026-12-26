@@ -205,7 +205,7 @@ def check_wcag(theme: dict) -> bool:
 
 
 def build_beacons_of_gondor(is_home: bool) -> str:
-    """Sequential chain-ignition on Home; soft ambient peak embers on Chat."""
+    """Sequential chain-ignition on Home & Chat (tagged calm-hide in Chat with calm-only ambient fallback)."""
     # (cx, cy, r_halo, r_core, chain_cls, halo_dur, halo_delay, core_dur, core_delay)
     peaks = [
         (828, 198, 34, 6.2, "beacon-1", 1.63, -0.41, 1.39, -0.83),  # Citadel Prow
@@ -217,44 +217,68 @@ def build_beacons_of_gondor(is_home: bool) -> str:
     ]
     halos = []
     cores = []
+    ambient_halos = []
+    ambient_cores = []
     for cx, cy, rh, rc, cls, h_dur, h_del, c_dur, c_del in peaks:
-        wrap_cls = cls if is_home else "beacon-ambient"
         halos.append(
-            f'<g class="{wrap_cls}">'
+            f'<g class="{cls}">'
             f'<circle cx="{cx}" cy="{cy}" r="{rh}" fill="url(#beaconHalo)" class="beacon-halo-flicker" '
             f'style="animation-duration:{h_dur:.2f}s;animation-delay:{h_del:.2f}s"/>'
             f"</g>"
         )
         cores.append(
-            f'<g class="{wrap_cls}">'
+            f'<g class="{cls}">'
             f'<ellipse cx="{cx}" cy="{cy - 1}" rx="{rc:.1f}" ry="{rc * 1.35:.1f}" fill="url(#beaconCore)" '
             f'class="beacon-core-flicker" style="animation-duration:{c_dur:.2f}s;animation-delay:{c_del:.2f}s"/>'
             f"</g>"
         )
+        if not is_home:
+            ambient_halos.append(
+                f'<g class="beacon-ambient">'
+                f'<circle cx="{cx}" cy="{cy}" r="{rh}" fill="url(#beaconHalo)" class="beacon-halo-flicker" '
+                f'style="animation-duration:{h_dur:.2f}s;animation-delay:{h_del:.2f}s"/>'
+                f"</g>"
+            )
+            ambient_cores.append(
+                f'<g class="beacon-ambient">'
+                f'<ellipse cx="{cx}" cy="{cy - 1}" rx="{rc:.1f}" ry="{rc * 1.35:.1f}" fill="url(#beaconCore)" '
+                f'class="beacon-core-flicker" style="animation-duration:{c_dur:.2f}s;animation-delay:{c_del:.2f}s"/>'
+                f"</g>"
+            )
     halos_xml = "\n        ".join(halos)
     cores_xml = "\n        ".join(cores)
-    sparks_xml = ""
-    if is_home:
-        # 2 faint wind-blown ember sparks peeling off lit Citadel Prow & Mindolluin beacons
-        # Outer gate class syncs strictly to each beacon's 70s lit window so sparks never drift while unlit.
-        sparks_xml = (
-            '\n      <g id="beacon-sparks">\n'
-            '        <g class="beacon-spark-gate-1">'
-            '<g class="beacon-spark-a">'
-            '<circle cx="828" cy="195" r="3.4" fill="url(#beaconHalo)" opacity="0.65"/>'
-            '<circle cx="828" cy="195" r="1.25" fill="#ffe6a0"/>'
-            "</g></g>\n"
-            '        <g class="beacon-spark-gate-2">'
-            '<g class="beacon-spark-b">'
-            '<circle cx="840" cy="105" r="3.0" fill="url(#beaconHalo)" opacity="0.60"/>'
-            '<circle cx="840" cy="105" r="1.10" fill="#ffd27a"/>'
-            "</g></g>\n"
+    calm_cls = "" if is_home else ' class="calm-hide"'
+    # 2 faint wind-blown ember sparks peeling off lit Citadel Prow & Mindolluin beacons
+    # Outer gate class syncs strictly to each beacon's 70s lit window so sparks never drift while unlit.
+    sparks_xml = (
+        f'\n      <g id="beacon-sparks"{calm_cls}>\n'
+        '        <g class="beacon-spark-gate-1">'
+        '<g class="beacon-spark-a">'
+        '<circle cx="828" cy="195" r="3.4" fill="url(#beaconHalo)" opacity="0.65"/>'
+        '<circle cx="828" cy="195" r="1.25" fill="#ffe6a0"/>'
+        "</g></g>\n"
+        '        <g class="beacon-spark-gate-2">'
+        '<g class="beacon-spark-b">'
+        '<circle cx="840" cy="105" r="3.0" fill="url(#beaconHalo)" opacity="0.60"/>'
+        '<circle cx="840" cy="105" r="1.10" fill="#ffd27a"/>'
+        "</g></g>\n"
+        "      </g>"
+    )
+    calm_fallback_xml = ""
+    if not is_home:
+        ah_xml = "\n          ".join(ambient_halos)
+        ac_xml = "\n          ".join(ambient_cores)
+        calm_fallback_xml = (
+            '\n      <g id="beacons-calm" class="calm-only">\n'
+            f'        <g id="beacon-halos-calm">\n          {ah_xml}\n        </g>\n'
+            f'        <g id="beacon-cores-calm" filter="url(#blurTight)">\n          {ac_xml}\n        </g>\n'
             "      </g>"
         )
     return (
-        f'<g id="beacon-halos">\n        {halos_xml}\n      </g>\n'
-        f'      <g id="beacon-cores" filter="url(#blurTight)">\n        {cores_xml}\n      </g>'
+        f'<g id="beacon-halos"{calm_cls}>\n        {halos_xml}\n      </g>\n'
+        f'      <g id="beacon-cores"{calm_cls} filter="url(#blurTight)">\n        {cores_xml}\n      </g>'
         f"{sparks_xml}"
+        f"{calm_fallback_xml}"
     )
 
 
@@ -303,11 +327,11 @@ def build_city_torches() -> str:
 
 def build_stars() -> str:
     stars = [
-        (68, 42, 1.2, 4.7, -0.6), (144, 86, 1.0, 6.1, -2.9), (218, 34, 1.3, 5.3, -1.4),
-        (292, 108, 1.0, 7.1, -4.2), (366, 52, 1.2, 4.3, -3.1), (442, 28, 1.1, 5.9, -0.9),
-        (518, 92, 1.0, 6.7, -2.3), (594, 44, 1.3, 5.1, -3.8), (668, 76, 1.0, 7.3, -1.7),
-        (742, 32, 1.2, 4.9, -4.5), (108, 162, 0.9, 6.3, -2.1), (254, 178, 1.0, 5.5, -0.4),
-        (398, 146, 0.9, 6.9, -3.6), (556, 152, 0.9, 4.6, -1.9), (866, 36, 1.1, 5.7, -2.8),
+        (68, 62, 1.2, 4.7, -0.6), (144, 86, 1.0, 6.1, -2.9), (218, 56, 1.3, 5.3, -1.4),
+        (292, 108, 1.0, 7.1, -4.2), (366, 52, 1.2, 4.3, -3.1), (442, 54, 1.1, 5.9, -0.9),
+        (518, 92, 1.0, 6.7, -2.3), (594, 64, 1.3, 5.1, -3.8), (668, 76, 1.0, 7.3, -1.7),
+        (742, 58, 1.2, 4.9, -4.5), (108, 162, 0.9, 6.3, -2.1), (254, 178, 1.0, 5.5, -0.4),
+        (398, 146, 0.9, 6.9, -3.6), (556, 152, 0.9, 4.6, -1.9), (866, 60, 1.1, 5.7, -2.8),
     ]
     return "\n      ".join(
         f'<circle cx="{x}" cy="{y}" r="{r}" fill="#edf4ff" class="star-twinkle" '
@@ -416,104 +440,98 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <stop offset="0%" stop-color="#ffd479" stop-opacity="0.78"/>
       <stop offset="45%" stop-color="#e88224" stop-opacity="0.30"/>
       <stop offset="100%" stop-color="#9e3808" stop-opacity="0"/>
-    </radialGradient>"""
-        if is_home:
-            defs_mode += """
+    </radialGradient>
     <linearGradient id="shootingStarTail" x1="0%" y1="100%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#f4f9ff" stop-opacity="0.92"/>
       <stop offset="30%" stop-color="#c8e2ff" stop-opacity="0.44"/>
       <stop offset="100%" stop-color="#8eb8eb" stop-opacity="0"/>
     </linearGradient>"""
 
-        beacon_css = (
-            """    @keyframes beacon1 {
-      0%, 8% { opacity: 0; transform: scale(0.75); }
-      10.5% { opacity: 1; transform: scale(1.18); }
-      13%, 80% { opacity: 0.95; transform: scale(1); }
-      90%, 100% { opacity: 0; transform: scale(0.85); }
-    }
-    @keyframes beacon2 {
-      0%, 14% { opacity: 0; transform: scale(0.75); }
-      16.5% { opacity: 1; transform: scale(1.18); }
-      19%, 82% { opacity: 0.95; transform: scale(1); }
-      91%, 100% { opacity: 0; transform: scale(0.85); }
-    }
-    @keyframes beacon3 {
-      0%, 23% { opacity: 0; transform: scale(0.75); }
-      25.5% { opacity: 1; transform: scale(1.18); }
-      28%, 84% { opacity: 0.95; transform: scale(1); }
-      92%, 100% { opacity: 0; transform: scale(0.85); }
-    }
-    @keyframes beacon4 {
-      0%, 30% { opacity: 0; transform: scale(0.75); }
-      32.5% { opacity: 1; transform: scale(1.18); }
-      35%, 86% { opacity: 0.95; transform: scale(1); }
-      93%, 100% { opacity: 0; transform: scale(0.85); }
-    }
-    @keyframes beacon5 {
-      0%, 40% { opacity: 0; transform: scale(0.75); }
-      42.5% { opacity: 1; transform: scale(1.18); }
-      45%, 88% { opacity: 0.95; transform: scale(1); }
-      94%, 100% { opacity: 0; transform: scale(0.85); }
-    }
-    @keyframes beacon6 {
-      0%, 49% { opacity: 0; transform: scale(0.75); }
-      51.5% { opacity: 1; transform: scale(1.18); }
-      54%, 90% { opacity: 0.95; transform: scale(1); }
-      96%, 100% { opacity: 0; transform: scale(0.85); }
-    }
-    .beacon-1 { transform-box: fill-box; transform-origin: center; animation: beacon1 70s ease-in-out infinite -7s; }
-    .beacon-2 { transform-box: fill-box; transform-origin: center; animation: beacon2 70s ease-in-out infinite -7s; }
-    .beacon-3 { transform-box: fill-box; transform-origin: center; animation: beacon3 70s ease-in-out infinite -7s; }
-    .beacon-4 { transform-box: fill-box; transform-origin: center; animation: beacon4 70s ease-in-out infinite -7s; }
-    .beacon-5 { transform-box: fill-box; transform-origin: center; animation: beacon5 70s ease-in-out infinite -7s; }
-    .beacon-6 { transform-box: fill-box; transform-origin: center; animation: beacon6 70s ease-in-out infinite -7s; }
-    @keyframes beaconSparkGate1 {
-      0%, 11% { opacity: 0; }
-      14%, 79% { opacity: 1; }
-      88%, 100% { opacity: 0; }
-    }
-    @keyframes beaconSparkGate2 {
-      0%, 17% { opacity: 0; }
-      20%, 81% { opacity: 1; }
-      89%, 100% { opacity: 0; }
-    }
-    @keyframes beaconSparkA {
-      0% { transform: translate(0px, 0px) scale(0.7); opacity: 0; }
-      14% { opacity: 0.72; }
-      45% { transform: translate(-14px, -16px) scale(1.05); opacity: 0.58; }
-      78% { transform: translate(-24px, -31px) scale(0.82); opacity: 0.24; }
-      100% { transform: translate(-38px, -44px) scale(0.45); opacity: 0; }
-    }
-    @keyframes beaconSparkB {
-      0% { transform: translate(0px, 0px) scale(0.65); opacity: 0; }
-      16% { opacity: 0.66; }
-      48% { transform: translate(-10px, -18px) scale(1.0); opacity: 0.52; }
-      80% { transform: translate(-26px, -32px) scale(0.78); opacity: 0.20; }
-      100% { transform: translate(-36px, -46px) scale(0.42); opacity: 0; }
-    }
-    .beacon-spark-gate-1 { animation: beaconSparkGate1 70s ease-in-out infinite -7s; }
-    .beacon-spark-gate-2 { animation: beaconSparkGate2 70s ease-in-out infinite -7s; }
-    .beacon-spark-a { transform-box: fill-box; transform-origin: center; animation: beaconSparkA 6.7s ease-out infinite -1.9s; }
-    .beacon-spark-b { transform-box: fill-box; transform-origin: center; animation: beaconSparkB 8.3s ease-out infinite -4.3s; }
-    /* Ultra-Faint Shooting Star High Above Mindolluin (Dark Home-only, 109s cycle, -47s delay, ~1.2s streak) */
-    @keyframes shootingStar {
-      0%, 54.0% { transform: translate(0px, 0px); opacity: 0; }
-      54.22% { transform: translate(-36px, 13.5px); opacity: 0.72; }
-      54.75% { transform: translate(-128px, 48px); opacity: 0.56; }
-      55.10%, 100% { transform: translate(-185px, 69px); opacity: 0; }
-    }
-    .shooting-star-streak { animation: shootingStar 109s linear infinite -47s; }"""
-            if is_home
-            else """    .beacon-ambient { opacity: 0.85; }"""
-        )
+        calm_only_css = "" if is_home else "\n    .calm-only { display: none; }\n    .beacon-ambient { opacity: 0.85; }"
+        beacon_css = f"""    @keyframes beacon1 {{
+      0%, 8% {{ opacity: 0; transform: scale(0.75); }}
+      10.5% {{ opacity: 1; transform: scale(1.18); }}
+      13%, 80% {{ opacity: 0.95; transform: scale(1); }}
+      90%, 100% {{ opacity: 0; transform: scale(0.85); }}
+    }}
+    @keyframes beacon2 {{
+      0%, 14% {{ opacity: 0; transform: scale(0.75); }}
+      16.5% {{ opacity: 1; transform: scale(1.18); }}
+      19%, 82% {{ opacity: 0.95; transform: scale(1); }}
+      91%, 100% {{ opacity: 0; transform: scale(0.85); }}
+    }}
+    @keyframes beacon3 {{
+      0%, 23% {{ opacity: 0; transform: scale(0.75); }}
+      25.5% {{ opacity: 1; transform: scale(1.18); }}
+      28%, 84% {{ opacity: 0.95; transform: scale(1); }}
+      92%, 100% {{ opacity: 0; transform: scale(0.85); }}
+    }}
+    @keyframes beacon4 {{
+      0%, 30% {{ opacity: 0; transform: scale(0.75); }}
+      32.5% {{ opacity: 1; transform: scale(1.18); }}
+      35%, 86% {{ opacity: 0.95; transform: scale(1); }}
+      93%, 100% {{ opacity: 0; transform: scale(0.85); }}
+    }}
+    @keyframes beacon5 {{
+      0%, 40% {{ opacity: 0; transform: scale(0.75); }}
+      42.5% {{ opacity: 1; transform: scale(1.18); }}
+      45%, 88% {{ opacity: 0.95; transform: scale(1); }}
+      94%, 100% {{ opacity: 0; transform: scale(0.85); }}
+    }}
+    @keyframes beacon6 {{
+      0%, 49% {{ opacity: 0; transform: scale(0.75); }}
+      51.5% {{ opacity: 1; transform: scale(1.18); }}
+      54%, 90% {{ opacity: 0.95; transform: scale(1); }}
+      96%, 100% {{ opacity: 0; transform: scale(0.85); }}
+    }}
+    .beacon-1 {{ transform-box: fill-box; transform-origin: center; animation: beacon1 70s ease-in-out infinite -7s; }}
+    .beacon-2 {{ transform-box: fill-box; transform-origin: center; animation: beacon2 70s ease-in-out infinite -7s; }}
+    .beacon-3 {{ transform-box: fill-box; transform-origin: center; animation: beacon3 70s ease-in-out infinite -7s; }}
+    .beacon-4 {{ transform-box: fill-box; transform-origin: center; animation: beacon4 70s ease-in-out infinite -7s; }}
+    .beacon-5 {{ transform-box: fill-box; transform-origin: center; animation: beacon5 70s ease-in-out infinite -7s; }}
+    .beacon-6 {{ transform-box: fill-box; transform-origin: center; animation: beacon6 70s ease-in-out infinite -7s; }}
+    @keyframes beaconSparkGate1 {{
+      0%, 11% {{ opacity: 0; }}
+      14%, 79% {{ opacity: 1; }}
+      88%, 100% {{ opacity: 0; }}
+    }}
+    @keyframes beaconSparkGate2 {{
+      0%, 17% {{ opacity: 0; }}
+      20%, 81% {{ opacity: 1; }}
+      89%, 100% {{ opacity: 0; }}
+    }}
+    @keyframes beaconSparkA {{
+      0% {{ transform: translate(0px, 0px) scale(0.7); opacity: 0; }}
+      14% {{ opacity: 0.72; }}
+      45% {{ transform: translate(-14px, -16px) scale(1.05); opacity: 0.58; }}
+      78% {{ transform: translate(-24px, -31px) scale(0.82); opacity: 0.24; }}
+      100% {{ transform: translate(-38px, -44px) scale(0.45); opacity: 0; }}
+    }}
+    @keyframes beaconSparkB {{
+      0% {{ transform: translate(0px, 0px) scale(0.65); opacity: 0; }}
+      16% {{ opacity: 0.66; }}
+      48% {{ transform: translate(-10px, -18px) scale(1.0); opacity: 0.52; }}
+      80% {{ transform: translate(-26px, -32px) scale(0.78); opacity: 0.20; }}
+      100% {{ transform: translate(-36px, -46px) scale(0.42); opacity: 0; }}
+    }}
+    .beacon-spark-gate-1 {{ animation: beaconSparkGate1 70s ease-in-out infinite -7s; }}
+    .beacon-spark-gate-2 {{ animation: beaconSparkGate2 70s ease-in-out infinite -7s; }}
+    .beacon-spark-a {{ transform-box: fill-box; transform-origin: center; animation: beaconSparkA 6.7s ease-out infinite -1.9s; }}
+    .beacon-spark-b {{ transform-box: fill-box; transform-origin: center; animation: beaconSparkB 8.3s ease-out infinite -4.3s; }}
+    /* Faint Shooting Star High Above Mindolluin (47s cycle, -11s delay, ~1.3s streak) */
+    @keyframes shootingStar {{
+      0%, 38.0% {{ transform: translate(0px, 0px); opacity: 0; }}
+      38.6% {{ transform: translate(-36px, 13.5px); opacity: 0.78; }}
+      39.9% {{ transform: translate(-128px, 48px); opacity: 0.58; }}
+      40.8%, 100% {{ transform: translate(-185px, 69px); opacity: 0; }}
+    }}
+    .shooting-star-streak {{ animation: shootingStar 47s linear infinite -11s; }}{calm_only_css}"""
 
         reduced_beacons = (
             ".beacon-1, .beacon-2, .beacon-3, .beacon-4, .beacon-5, .beacon-6 { opacity: 0.92; transform: none; }\n"
             "      .beacon-spark-a, .beacon-spark-b { opacity: 0; display: none; }\n"
             "      .shooting-star-streak { opacity: 0; display: none; }"
-            if is_home
-            else ".beacon-ambient { opacity: 0.72; }"
+            + ("" if is_home else "\n      .beacon-ambient { opacity: 0.72; }")
         )
 
         style_mode = f"""    /* Night Stars, High Mountain Mist, Asynchronous Torches and Beacons of Gondor */
@@ -571,10 +589,10 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       .mist-drift {{ opacity: 0.58; }}
     }}"""
 
-        shooting_star_xml = (
-            """
-      <!-- Ultra-faint shooting star above Mindolluin (Dark Home-only) -->
-      <g id="shooting-star" opacity="0.62">
+        calm_star_cls = "" if is_home else ' class="calm-hide"'
+        shooting_star_xml = f"""
+      <!-- Faint shooting star above Mindolluin -->
+      <g id="shooting-star" opacity="0.62"{calm_star_cls}>
         <g transform="translate(620,80)">
           <g class="shooting-star-streak">
             <line x1="0" y1="0" x2="62" y2="-23" stroke="url(#shootingStarTail)" stroke-width="1.35" stroke-linecap="round"/>
@@ -582,9 +600,6 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
           </g>
         </g>
       </g>"""
-            if is_home
-            else ""
-        )
 
         mode_fx = f"""
     <!-- 2. Cool Moonlit Night Glaze on limestone walls and plains -->
@@ -626,7 +641,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     </filter>
 
     <!-- Mountain Skyline Mask (clouds pass cleanly behind the White Mountains and Citadel spire) -->
-    <mask id="mountainSkyMask">
+    <mask id="mountainSkyMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1344" height="756">
       <rect x="0" y="0" width="1344" height="756" fill="#000000"/>
       <path d="M 0 0 L 1070 0 L 975 110 L 950 48 L 938 115 L 880 120 L 840 105 L 745 180 L 580 265 L 462 248 L 322 290 L 185 375 L 116 350 L 36 365 L 0 385 Z"
             fill="#ffffff"/>
@@ -646,9 +661,9 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <stop offset="100%" stop-color="#2c3e52" stop-opacity="0"/>
     </radialGradient>"""
 
-        if is_home:
-            birds_xml = build_birds()
-            home_day_css = """    @keyframes birdGlideA {
+        birds_xml = build_birds()
+        calm_day_cls = "" if is_home else ' class="calm-hide"'
+        home_day_css = """    @keyframes birdGlideA {
       0% { transform: translate(-80px, 12px); opacity: 0; }
       14% { opacity: 0.9; }
       50% { transform: translate(110px, -18px); opacity: 0.9; }
@@ -677,24 +692,21 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     .bird-b { animation: birdGlideB 51.7s ease-in-out infinite; }
     .bird-flap { transform-box: fill-box; transform-origin: center; animation: birdFlap 1.31s ease-in-out infinite; }
     .banner-wave { transform-box: fill-box; transform-origin: left center; animation: bannerWave 2.53s ease-in-out infinite; }"""
-            home_day_fx = f"""
-    <!-- 3. Distant Gliding White Birds / Eagles (Home only) -->
-    <g id="sky-birds" opacity="0.82">
+        home_day_fx = f"""
+    <!-- 3. Distant Gliding White Birds / Eagles -->
+    <g id="sky-birds" opacity="0.82"{calm_day_cls}>
       {birds_xml}
     </g>
 
-    <!-- 4. Tiny Fluttering White Gondor Banners (Home only) -->
-    <g id="gondor-banners" fill="#f7f9fc" opacity="0.9">
+    <!-- 4. Tiny Fluttering White Gondor Banners -->
+    <g id="gondor-banners" fill="#f7f9fc" opacity="0.9"{calm_day_cls}>
       <path d="M 949 58 L 958 55 L 956 60 L 949 61 Z" class="banner-wave" style="animation-duration:2.17s;animation-delay:-0.31s"/>
       <path d="M 828 196 L 836 193 L 835 198 L 828 199 Z" class="banner-wave" style="animation-duration:2.53s;animation-delay:-1.14s"/>
       <path d="M 800 594 L 807 592 L 806 596 L 800 597 Z" class="banner-wave" style="animation-duration:2.89s;animation-delay:-1.87s"/>
       <path d="M 846 594 L 853 592 L 852 596 L 846 597 Z" class="banner-wave" style="animation-duration:3.19s;animation-delay:-0.73s"/>
     </g>"""
-        else:
-            home_day_css = ""
-            home_day_fx = ""
 
-        style_mode = f"""    /* Day Clouds, Pelennor Cloud Shadows{", Banners and Distant Gliding Birds" if is_home else ""} */
+        style_mode = f"""    /* Day Clouds, Pelennor Cloud Shadows, Banners and Distant Gliding Birds */
     @keyframes cloudFloat {{
       0% {{ transform: translateX(-320px); opacity: 0; }}
       10% {{ opacity: 0.9; }}
@@ -719,6 +731,8 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       .cloud-2 {{ transform: translateX(520px); opacity: 0.74; }}
       .cloud-shadow-1 {{ transform: translateX(180px); opacity: 0.72; }}
       .cloud-shadow-2 {{ transform: translateX(620px); opacity: 0.64; }}
+      .bird-a {{ transform: translate(65px, -8px); opacity: 0.85; }}
+      .bird-b {{ transform: translate(115px, 4px); opacity: 0.80; }}
     }}"""
 
         shadow_op = "0.95" if is_home else "0.68"

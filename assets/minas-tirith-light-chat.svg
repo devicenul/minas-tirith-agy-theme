@@ -20,7 +20,7 @@
     </filter>
 
     <!-- Mountain Skyline Mask (clouds pass cleanly behind the White Mountains and Citadel spire) -->
-    <mask id="mountainSkyMask">
+    <mask id="mountainSkyMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1344" height="756">
       <rect x="0" y="0" width="1344" height="756" fill="#000000"/>
       <path d="M 0 0 L 1070 0 L 975 110 L 950 48 L 938 115 L 880 120 L 840 105 L 745 180 L 580 265 L 462 248 L 322 290 L 185 375 L 116 350 L 36 365 L 0 385 Z"
             fill="#ffffff"/>
@@ -49,7 +49,7 @@
   </defs>
 
   <style>
-    /* Day Clouds, Pelennor Cloud Shadows */
+    /* Day Clouds, Pelennor Cloud Shadows, Banners and Distant Gliding Birds */
     @keyframes cloudFloat {
       0% { transform: translateX(-320px); opacity: 0; }
       10% { opacity: 0.9; }
@@ -66,7 +66,35 @@
     .cloud-2 { animation: cloudFloat 181s linear infinite -109s; }
     .cloud-shadow-1 { animation: pelennorShadowDrift 79s linear infinite -23s; }
     .cloud-shadow-2 { animation: pelennorShadowDrift 113s linear infinite -67s; }
-
+    @keyframes birdGlideA {
+      0% { transform: translate(-80px, 12px); opacity: 0; }
+      14% { opacity: 0.9; }
+      50% { transform: translate(110px, -18px); opacity: 0.9; }
+      86% { opacity: 0.85; }
+      100% { transform: translate(290px, 8px); opacity: 0; }
+    }
+    @keyframes birdGlideB {
+      0% { transform: translate(260px, -10px); opacity: 0; }
+      15% { opacity: 0.85; }
+      55% { transform: translate(70px, 14px); opacity: 0.85; }
+      85% { opacity: 0.8; }
+      100% { transform: translate(-90px, -6px); opacity: 0; }
+    }
+    @keyframes birdFlap {
+      0%, 100% { transform: scaleY(1); }
+      22% { transform: scaleY(0.32); }
+      44% { transform: scaleY(0.96); }
+      65%, 88% { transform: scaleY(0.82); }
+    }
+    @keyframes bannerWave {
+      0%, 100% { transform: skewY(0deg) scaleX(1); }
+      38% { transform: skewY(6deg) scaleX(0.86); }
+      72% { transform: skewY(2deg) scaleX(0.95); }
+    }
+    .bird-a { animation: birdGlideA 43.9s ease-in-out infinite; }
+    .bird-b { animation: birdGlideB 51.7s ease-in-out infinite; }
+    .bird-flap { transform-box: fill-box; transform-origin: center; animation: birdFlap 1.31s ease-in-out infinite; }
+    .banner-wave { transform-box: fill-box; transform-origin: left center; animation: bannerWave 2.53s ease-in-out infinite; }
 
     @media (prefers-reduced-motion: reduce) {
       * { animation: none !important; }
@@ -74,6 +102,8 @@
       .cloud-2 { transform: translateX(520px); opacity: 0.74; }
       .cloud-shadow-1 { transform: translateX(180px); opacity: 0.72; }
       .cloud-shadow-2 { transform: translateX(620px); opacity: 0.64; }
+      .bird-a { transform: translate(65px, -8px); opacity: 0.85; }
+      .bird-b { transform: translate(115px, 4px); opacity: 0.80; }
     }
   </style>
 
@@ -104,6 +134,21 @@
     <g id="pelennor-cloud-shadows" opacity="0.68" style="mix-blend-mode:multiply">
       <ellipse cx="140" cy="642" rx="235" ry="42" fill="url(#pelennorShadowGrad)" class="cloud-shadow-1"/>
       <ellipse cx="180" cy="702" rx="285" ry="50" fill="url(#pelennorShadowGrad)" class="cloud-shadow-2"/>
+    </g>
+    <!-- 3. Distant Gliding White Birds / Eagles -->
+    <g id="sky-birds" opacity="0.82" class="calm-hide">
+      <g transform="translate(180,128) scale(1.00)"><g class="bird-a" style="animation-duration:37.3s;animation-delay:-5.2s"><path d="M -6 1 Q -3 -2.5 0 0 Q 3 -2.5 6 1" fill="none" stroke="#f5f8fc" stroke-width="1.3" stroke-linecap="round" class="bird-flap" style="animation-duration:1.13s;animation-delay:-0.21s"/></g></g>
+      <g transform="translate(215,142) scale(0.82)"><g class="bird-b" style="animation-duration:43.9s;animation-delay:-16.8s"><path d="M -6 1 Q -3 -2.5 0 0 Q 3 -2.5 6 1" fill="none" stroke="#f5f8fc" stroke-width="1.3" stroke-linecap="round" class="bird-flap" style="animation-duration:1.31s;animation-delay:-0.64s"/></g></g>
+      <g transform="translate(520,96) scale(0.75)"><g class="bird-a" style="animation-duration:51.7s;animation-delay:-27.4s"><path d="M -6 1 Q -3 -2.5 0 0 Q 3 -2.5 6 1" fill="none" stroke="#f5f8fc" stroke-width="1.3" stroke-linecap="round" class="bird-flap" style="animation-duration:1.49s;animation-delay:-0.97s"/></g></g>
+      <g transform="translate(555,112) scale(0.68)"><g class="bird-b" style="animation-duration:59.3s;animation-delay:-41.1s"><path d="M -6 1 Q -3 -2.5 0 0 Q 3 -2.5 6 1" fill="none" stroke="#f5f8fc" stroke-width="1.3" stroke-linecap="round" class="bird-flap" style="animation-duration:1.67s;animation-delay:-0.38s"/></g></g>
+    </g>
+
+    <!-- 4. Tiny Fluttering White Gondor Banners -->
+    <g id="gondor-banners" fill="#f7f9fc" opacity="0.9" class="calm-hide">
+      <path d="M 949 58 L 958 55 L 956 60 L 949 61 Z" class="banner-wave" style="animation-duration:2.17s;animation-delay:-0.31s"/>
+      <path d="M 828 196 L 836 193 L 835 198 L 828 199 Z" class="banner-wave" style="animation-duration:2.53s;animation-delay:-1.14s"/>
+      <path d="M 800 594 L 807 592 L 806 596 L 800 597 Z" class="banner-wave" style="animation-duration:2.89s;animation-delay:-1.87s"/>
+      <path d="M 846 594 L 853 592 L 852 596 L 846 597 Z" class="banner-wave" style="animation-duration:3.19s;animation-delay:-0.73s"/>
     </g>
   </g>
 
