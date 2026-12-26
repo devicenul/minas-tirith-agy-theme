@@ -233,9 +233,28 @@ def build_beacons_of_gondor(is_home: bool) -> str:
         )
     halos_xml = "\n        ".join(halos)
     cores_xml = "\n        ".join(cores)
+    sparks_xml = ""
+    if is_home:
+        # 2 faint wind-blown ember sparks peeling off lit Citadel Prow & Mindolluin beacons
+        # Outer gate class syncs strictly to each beacon's 70s lit window so sparks never drift while unlit.
+        sparks_xml = (
+            '\n      <g id="beacon-sparks">\n'
+            '        <g class="beacon-spark-gate-1">'
+            '<g class="beacon-spark-a">'
+            '<circle cx="828" cy="195" r="3.4" fill="url(#beaconHalo)" opacity="0.65"/>'
+            '<circle cx="828" cy="195" r="1.25" fill="#ffe6a0"/>'
+            "</g></g>\n"
+            '        <g class="beacon-spark-gate-2">'
+            '<g class="beacon-spark-b">'
+            '<circle cx="840" cy="105" r="3.0" fill="url(#beaconHalo)" opacity="0.60"/>'
+            '<circle cx="840" cy="105" r="1.10" fill="#ffd27a"/>'
+            "</g></g>\n"
+            "      </g>"
+        )
     return (
         f'<g id="beacon-halos">\n        {halos_xml}\n      </g>\n'
         f'      <g id="beacon-cores" filter="url(#blurTight)">\n        {cores_xml}\n      </g>'
+        f"{sparks_xml}"
     )
 
 
@@ -441,13 +460,42 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     .beacon-3 { transform-box: fill-box; transform-origin: center; animation: beacon3 70s ease-in-out infinite -7s; }
     .beacon-4 { transform-box: fill-box; transform-origin: center; animation: beacon4 70s ease-in-out infinite -7s; }
     .beacon-5 { transform-box: fill-box; transform-origin: center; animation: beacon5 70s ease-in-out infinite -7s; }
-    .beacon-6 { transform-box: fill-box; transform-origin: center; animation: beacon6 70s ease-in-out infinite -7s; }"""
+    .beacon-6 { transform-box: fill-box; transform-origin: center; animation: beacon6 70s ease-in-out infinite -7s; }
+    @keyframes beaconSparkGate1 {
+      0%, 11% { opacity: 0; }
+      14%, 79% { opacity: 1; }
+      88%, 100% { opacity: 0; }
+    }
+    @keyframes beaconSparkGate2 {
+      0%, 17% { opacity: 0; }
+      20%, 81% { opacity: 1; }
+      89%, 100% { opacity: 0; }
+    }
+    @keyframes beaconSparkA {
+      0% { transform: translate(0px, 0px) scale(0.7); opacity: 0; }
+      14% { opacity: 0.72; }
+      45% { transform: translate(-14px, -16px) scale(1.05); opacity: 0.58; }
+      78% { transform: translate(-24px, -31px) scale(0.82); opacity: 0.24; }
+      100% { transform: translate(-38px, -44px) scale(0.45); opacity: 0; }
+    }
+    @keyframes beaconSparkB {
+      0% { transform: translate(0px, 0px) scale(0.65); opacity: 0; }
+      16% { opacity: 0.66; }
+      48% { transform: translate(-10px, -18px) scale(1.0); opacity: 0.52; }
+      80% { transform: translate(-26px, -32px) scale(0.78); opacity: 0.20; }
+      100% { transform: translate(-36px, -46px) scale(0.42); opacity: 0; }
+    }
+    .beacon-spark-gate-1 { animation: beaconSparkGate1 70s ease-in-out infinite -7s; }
+    .beacon-spark-gate-2 { animation: beaconSparkGate2 70s ease-in-out infinite -7s; }
+    .beacon-spark-a { transform-box: fill-box; transform-origin: center; animation: beaconSparkA 6.7s ease-out infinite -1.9s; }
+    .beacon-spark-b { transform-box: fill-box; transform-origin: center; animation: beaconSparkB 8.3s ease-out infinite -4.3s; }"""
             if is_home
             else """    .beacon-ambient { opacity: 0.85; }"""
         )
 
         reduced_beacons = (
-            ".beacon-1, .beacon-2, .beacon-3, .beacon-4, .beacon-5, .beacon-6 { opacity: 0.92; transform: none; }"
+            ".beacon-1, .beacon-2, .beacon-3, .beacon-4, .beacon-5, .beacon-6 { opacity: 0.92; transform: none; }\n"
+            "      .beacon-spark-a, .beacon-spark-b { opacity: 0; display: none; }"
             if is_home
             else ".beacon-ambient { opacity: 0.72; }"
         )
@@ -559,6 +607,12 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <stop offset="50%" stop-color="#f2f7fc" stop-opacity="0.78"/>
       <stop offset="80%" stop-color="#dceaf7" stop-opacity="0.34"/>
       <stop offset="100%" stop-color="#cfe2f5" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Soft Pelennor Fields Cloud Shadow Gradient -->
+    <radialGradient id="pelennorShadowGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#28384a" stop-opacity="0.11"/>
+      <stop offset="56%" stop-color="#2c3e52" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#2c3e52" stop-opacity="0"/>
     </radialGradient>"""
 
         if is_home:
@@ -609,23 +663,34 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
             home_day_css = ""
             home_day_fx = ""
 
-        style_mode = f"""    /* Day Clouds{", Banners and Distant Gliding Birds" if is_home else ""} */
+        style_mode = f"""    /* Day Clouds, Pelennor Cloud Shadows{", Banners and Distant Gliding Birds" if is_home else ""} */
     @keyframes cloudFloat {{
       0% {{ transform: translateX(-320px); opacity: 0; }}
       10% {{ opacity: 0.9; }}
       88% {{ opacity: 0.9; }}
       100% {{ transform: translateX(1220px); opacity: 0; }}
     }}
+    @keyframes pelennorShadowDrift {{
+      0% {{ transform: translateX(-280px); opacity: 0; }}
+      12% {{ opacity: 1; }}
+      86% {{ opacity: 1; }}
+      100% {{ transform: translateX(1260px); opacity: 0; }}
+    }}
     .cloud-1 {{ animation: cloudFloat 149s linear infinite -37s; }}
     .cloud-2 {{ animation: cloudFloat 181s linear infinite -109s; }}
+    .cloud-shadow-1 {{ animation: pelennorShadowDrift 79s linear infinite -23s; }}
+    .cloud-shadow-2 {{ animation: pelennorShadowDrift 113s linear infinite -67s; }}
 {home_day_css}
 
     @media (prefers-reduced-motion: reduce) {{
       * {{ animation: none !important; }}
       .cloud-1 {{ transform: translateX(140px); opacity: 0.82; }}
       .cloud-2 {{ transform: translateX(520px); opacity: 0.74; }}
+      .cloud-shadow-1 {{ transform: translateX(180px); opacity: 0.72; }}
+      .cloud-shadow-2 {{ transform: translateX(620px); opacity: 0.64; }}
     }}"""
 
+        shadow_op = "0.95" if is_home else "0.68"
         mode_fx = f"""
     <!-- 2. Soft Drifting Mountain Clouds behind the White Mountains (static inner filter for GPU cache) -->
     <g id="day-clouds" mask="url(#mountainSkyMask)">
@@ -641,6 +706,12 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
           <ellipse cx="205" cy="154" rx="95" ry="32" fill="url(#dayCloudGrad)" opacity="0.92"/>
         </g>
       </g>
+    </g>
+
+    <!-- 2b. Ultra-Subtle Drifting Cloud Shadows across the Pelennor Plains -->
+    <g id="pelennor-cloud-shadows" opacity="{shadow_op}" style="mix-blend-mode:multiply">
+      <ellipse cx="140" cy="642" rx="235" ry="42" fill="url(#pelennorShadowGrad)" class="cloud-shadow-1"/>
+      <ellipse cx="180" cy="702" rx="285" ry="50" fill="url(#pelennorShadowGrad)" class="cloud-shadow-2"/>
     </g>{home_day_fx}"""
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice">

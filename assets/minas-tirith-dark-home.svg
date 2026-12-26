@@ -122,6 +122,34 @@
     .beacon-4 { transform-box: fill-box; transform-origin: center; animation: beacon4 70s ease-in-out infinite -7s; }
     .beacon-5 { transform-box: fill-box; transform-origin: center; animation: beacon5 70s ease-in-out infinite -7s; }
     .beacon-6 { transform-box: fill-box; transform-origin: center; animation: beacon6 70s ease-in-out infinite -7s; }
+    @keyframes beaconSparkGate1 {
+      0%, 11% { opacity: 0; }
+      14%, 79% { opacity: 1; }
+      88%, 100% { opacity: 0; }
+    }
+    @keyframes beaconSparkGate2 {
+      0%, 17% { opacity: 0; }
+      20%, 81% { opacity: 1; }
+      89%, 100% { opacity: 0; }
+    }
+    @keyframes beaconSparkA {
+      0% { transform: translate(0px, 0px) scale(0.7); opacity: 0; }
+      14% { opacity: 0.72; }
+      45% { transform: translate(-14px, -16px) scale(1.05); opacity: 0.58; }
+      78% { transform: translate(-24px, -31px) scale(0.82); opacity: 0.24; }
+      100% { transform: translate(-38px, -44px) scale(0.45); opacity: 0; }
+    }
+    @keyframes beaconSparkB {
+      0% { transform: translate(0px, 0px) scale(0.65); opacity: 0; }
+      16% { opacity: 0.66; }
+      48% { transform: translate(-10px, -18px) scale(1.0); opacity: 0.52; }
+      80% { transform: translate(-26px, -32px) scale(0.78); opacity: 0.20; }
+      100% { transform: translate(-36px, -46px) scale(0.42); opacity: 0; }
+    }
+    .beacon-spark-gate-1 { animation: beaconSparkGate1 70s ease-in-out infinite -7s; }
+    .beacon-spark-gate-2 { animation: beaconSparkGate2 70s ease-in-out infinite -7s; }
+    .beacon-spark-a { transform-box: fill-box; transform-origin: center; animation: beaconSparkA 6.7s ease-out infinite -1.9s; }
+    .beacon-spark-b { transform-box: fill-box; transform-origin: center; animation: beaconSparkB 8.3s ease-out infinite -4.3s; }
     .star-twinkle { transform-box: fill-box; transform-origin: center; animation: starTwinkle 5.4s ease-in-out infinite; }
     .mist-drift { animation: mistDrift 53s ease-in-out infinite; }
     .torch-a { animation: torchA 4.9s ease-in-out infinite; }
@@ -134,6 +162,7 @@
       * { animation: none !important; }
       .torch-a, .torch-b, .torch-c { opacity: 0.85; }
       .beacon-1, .beacon-2, .beacon-3, .beacon-4, .beacon-5, .beacon-6 { opacity: 0.92; transform: none; }
+      .beacon-spark-a, .beacon-spark-b { opacity: 0; display: none; }
       .star-twinkle { opacity: 0.8; }
       .mist-drift { opacity: 0.58; }
     }
@@ -238,6 +267,10 @@
         <g class="beacon-4"><ellipse cx="322" cy="293" rx="4.0" ry="5.4" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:1.99s;animation-delay:-0.29s"/></g>
         <g class="beacon-5"><ellipse cx="116" cy="353" rx="3.5" ry="4.7" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:1.49s;animation-delay:-0.67s"/></g>
         <g class="beacon-6"><ellipse cx="36" cy="367" rx="2.8" ry="3.8" fill="url(#beaconCore)" class="beacon-core-flicker" style="animation-duration:2.19s;animation-delay:-1.34s"/></g>
+      </g>
+      <g id="beacon-sparks">
+        <g class="beacon-spark-gate-1"><g class="beacon-spark-a"><circle cx="828" cy="195" r="3.4" fill="url(#beaconHalo)" opacity="0.65"/><circle cx="828" cy="195" r="1.25" fill="#ffe6a0"/></g></g>
+        <g class="beacon-spark-gate-2"><g class="beacon-spark-b"><circle cx="840" cy="105" r="3.0" fill="url(#beaconHalo)" opacity="0.60"/><circle cx="840" cy="105" r="1.10" fill="#ffd27a"/></g></g>
       </g>
     </g>
   </g>

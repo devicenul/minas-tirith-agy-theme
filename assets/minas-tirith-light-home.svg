@@ -33,6 +33,12 @@
       <stop offset="80%" stop-color="#dceaf7" stop-opacity="0.34"/>
       <stop offset="100%" stop-color="#cfe2f5" stop-opacity="0"/>
     </radialGradient>
+    <!-- Soft Pelennor Fields Cloud Shadow Gradient -->
+    <radialGradient id="pelennorShadowGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#28384a" stop-opacity="0.11"/>
+      <stop offset="56%" stop-color="#2c3e52" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#2c3e52" stop-opacity="0"/>
+    </radialGradient>
 
     <!-- Surface Fade -->
     <linearGradient id="homeBottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -44,15 +50,23 @@
   </defs>
 
   <style>
-    /* Day Clouds, Banners and Distant Gliding Birds */
+    /* Day Clouds, Pelennor Cloud Shadows, Banners and Distant Gliding Birds */
     @keyframes cloudFloat {
       0% { transform: translateX(-320px); opacity: 0; }
       10% { opacity: 0.9; }
       88% { opacity: 0.9; }
       100% { transform: translateX(1220px); opacity: 0; }
     }
+    @keyframes pelennorShadowDrift {
+      0% { transform: translateX(-280px); opacity: 0; }
+      12% { opacity: 1; }
+      86% { opacity: 1; }
+      100% { transform: translateX(1260px); opacity: 0; }
+    }
     .cloud-1 { animation: cloudFloat 149s linear infinite -37s; }
     .cloud-2 { animation: cloudFloat 181s linear infinite -109s; }
+    .cloud-shadow-1 { animation: pelennorShadowDrift 79s linear infinite -23s; }
+    .cloud-shadow-2 { animation: pelennorShadowDrift 113s linear infinite -67s; }
     @keyframes birdGlideA {
       0% { transform: translate(-80px, 12px); opacity: 0; }
       14% { opacity: 0.9; }
@@ -87,6 +101,8 @@
       * { animation: none !important; }
       .cloud-1 { transform: translateX(140px); opacity: 0.82; }
       .cloud-2 { transform: translateX(520px); opacity: 0.74; }
+      .cloud-shadow-1 { transform: translateX(180px); opacity: 0.72; }
+      .cloud-shadow-2 { transform: translateX(620px); opacity: 0.64; }
     }
   </style>
 
@@ -111,6 +127,12 @@
           <ellipse cx="205" cy="154" rx="95" ry="32" fill="url(#dayCloudGrad)" opacity="0.92"/>
         </g>
       </g>
+    </g>
+
+    <!-- 2b. Ultra-Subtle Drifting Cloud Shadows across the Pelennor Plains -->
+    <g id="pelennor-cloud-shadows" opacity="0.95" style="mix-blend-mode:multiply">
+      <ellipse cx="140" cy="642" rx="235" ry="42" fill="url(#pelennorShadowGrad)" class="cloud-shadow-1"/>
+      <ellipse cx="180" cy="702" rx="285" ry="50" fill="url(#pelennorShadowGrad)" class="cloud-shadow-2"/>
     </g>
     <!-- 3. Distant Gliding White Birds / Eagles (Home only) -->
     <g id="sky-birds" opacity="0.82">
