@@ -417,6 +417,13 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <stop offset="45%" stop-color="#e88224" stop-opacity="0.30"/>
       <stop offset="100%" stop-color="#9e3808" stop-opacity="0"/>
     </radialGradient>"""
+        if is_home:
+            defs_mode += """
+    <linearGradient id="shootingStarTail" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f4f9ff" stop-opacity="0.92"/>
+      <stop offset="30%" stop-color="#c8e2ff" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#8eb8eb" stop-opacity="0"/>
+    </linearGradient>"""
 
         beacon_css = (
             """    @keyframes beacon1 {
@@ -488,14 +495,23 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     .beacon-spark-gate-1 { animation: beaconSparkGate1 70s ease-in-out infinite -7s; }
     .beacon-spark-gate-2 { animation: beaconSparkGate2 70s ease-in-out infinite -7s; }
     .beacon-spark-a { transform-box: fill-box; transform-origin: center; animation: beaconSparkA 6.7s ease-out infinite -1.9s; }
-    .beacon-spark-b { transform-box: fill-box; transform-origin: center; animation: beaconSparkB 8.3s ease-out infinite -4.3s; }"""
+    .beacon-spark-b { transform-box: fill-box; transform-origin: center; animation: beaconSparkB 8.3s ease-out infinite -4.3s; }
+    /* Ultra-Faint Shooting Star High Above Mindolluin (Dark Home-only, 109s cycle, -47s delay, ~1.2s streak) */
+    @keyframes shootingStar {
+      0%, 54.0% { transform: translate(0px, 0px); opacity: 0; }
+      54.22% { transform: translate(-36px, 13.5px); opacity: 0.72; }
+      54.75% { transform: translate(-128px, 48px); opacity: 0.56; }
+      55.10%, 100% { transform: translate(-185px, 69px); opacity: 0; }
+    }
+    .shooting-star-streak { animation: shootingStar 109s linear infinite -47s; }"""
             if is_home
             else """    .beacon-ambient { opacity: 0.85; }"""
         )
 
         reduced_beacons = (
             ".beacon-1, .beacon-2, .beacon-3, .beacon-4, .beacon-5, .beacon-6 { opacity: 0.92; transform: none; }\n"
-            "      .beacon-spark-a, .beacon-spark-b { opacity: 0; display: none; }"
+            "      .beacon-spark-a, .beacon-spark-b { opacity: 0; display: none; }\n"
+            "      .shooting-star-streak { opacity: 0; display: none; }"
             if is_home
             else ".beacon-ambient { opacity: 0.72; }"
         )
@@ -555,13 +571,28 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       .mist-drift {{ opacity: 0.58; }}
     }}"""
 
+        shooting_star_xml = (
+            """
+      <!-- Ultra-faint shooting star above Mindolluin (Dark Home-only) -->
+      <g id="shooting-star" opacity="0.62">
+        <g transform="translate(620,80)">
+          <g class="shooting-star-streak">
+            <line x1="0" y1="0" x2="62" y2="-23" stroke="url(#shootingStarTail)" stroke-width="1.35" stroke-linecap="round"/>
+            <circle cx="0" cy="0" r="1.45" fill="#f7fbff"/>
+          </g>
+        </g>
+      </g>"""
+            if is_home
+            else ""
+        )
+
         mode_fx = f"""
     <!-- 2. Cool Moonlit Night Glaze on limestone walls and plains -->
     <rect x="0" y="0" width="1344" height="756" fill="url(#nightCityGlaze)" style="mix-blend-mode:multiply"/>
 
     <!-- 3. Starlit Sky & Drifting High Mountain Mist -->
     <g id="night-sky-fx" style="mix-blend-mode:screen">
-      {stars_xml}
+      {stars_xml}{shooting_star_xml}
     </g>
     {mist_xml}
 
