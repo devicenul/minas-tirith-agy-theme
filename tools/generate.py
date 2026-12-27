@@ -36,19 +36,19 @@ THEME_LIGHT = {
         "primary": "#1a477d",
         "primaryForeground": "#f6f8fb",
         "codeForeground": "#63440e",
-        "sidebar": "#dfe4ec",
-        "card": "#e4e8f0",
+        "sidebar": "#d1d9e6",
+        "card": "#f7f9fc",
         "homeGlow": "#4070a824",
-        "border": "#26314224",
-        "cardBorder": "#2631422e",
+        "border": "#2631423d",
+        "cardBorder": "#2631424d",
         "link": "#175285",
         "success": "#1f5e3b",
         "warning": "#824f05",
         "error": "#a62d26",
-        "sidebarStrong": "#d5dce6",
-        "cardStrong": "#dbe1eb",
-        "borderStrong": "#1e293b4a",
-        "cardBorderStrong": "#1e293b59",
+        "sidebarStrong": "#c3cde0",
+        "cardStrong": "#edf1f7",
+        "borderStrong": "#1e293b61",
+        "cardBorderStrong": "#1e293b73",
     },
     "syntax": {
         "comment": "#556070",
@@ -79,7 +79,7 @@ THEME_LIGHT = {
         "chat": {
             "src": "assets/minas-tirith-light-chat.svg",
             "rendering": "auto",
-            "opacity": 0.34,
+            "opacity": 0.38,
         },
     },
 }
@@ -137,7 +137,7 @@ THEME_DARK = {
         "chat": {
             "src": "assets/minas-tirith-dark-chat.svg",
             "rendering": "auto",
-            "opacity": 0.58,
+            "opacity": 0.72,
         },
     },
 }
@@ -208,12 +208,12 @@ def build_beacons_of_gondor(is_home: bool) -> str:
     """Sequential chain-ignition on Home & Chat (tagged calm-hide in Chat with calm-only ambient fallback)."""
     # (cx, cy, r_halo, r_core, chain_cls, halo_dur, halo_delay, core_dur, core_delay)
     peaks = [
-        (828, 198, 34, 6.2, "beacon-1", 1.63, -0.41, 1.39, -0.83),  # Citadel Prow
-        (840, 108, 28, 5.2, "beacon-2", 2.11, -1.17, 1.79, -0.52),  # High Mindolluin peak
-        (462, 250, 26, 4.6, "beacon-3", 1.87, -0.73, 1.57, -1.11),  # Mid-left White Mountain peak
-        (322, 294, 22, 4.0, "beacon-4", 2.33, -1.61, 1.99, -0.29),  # Far-mid peak
-        (116, 354, 19, 3.5, "beacon-5", 1.73, -0.94, 1.49, -0.67),  # Distant snow-capped peak
-        (36, 368, 15, 2.8, "beacon-6", 2.51, -1.89, 2.19, -1.34),   # Far horizon peak toward Rohan
+        (828, 198, 34, 6.2, "beacon-1", 3.31, -0.71, 2.39, -0.83),  # Citadel Prow
+        (840, 108, 28, 5.2, "beacon-2", 4.19, -1.87, 2.81, -0.52),  # High Mindolluin peak
+        (462, 250, 26, 4.6, "beacon-3", 3.73, -1.13, 2.57, -1.11),  # Mid-left White Mountain peak
+        (322, 294, 22, 4.0, "beacon-4", 4.67, -2.41, 3.13, -0.29),  # Far-mid peak
+        (116, 354, 19, 3.5, "beacon-5", 3.53, -1.54, 2.49, -0.67),  # Distant snow-capped peak
+        (36, 368, 15, 2.8, "beacon-6", 5.21, -2.89, 3.47, -1.34),   # Far horizon peak toward Rohan
     ]
     halos = []
     cores = []
@@ -248,8 +248,8 @@ def build_beacons_of_gondor(is_home: bool) -> str:
     halos_xml = "\n        ".join(halos)
     cores_xml = "\n        ".join(cores)
     calm_cls = "" if is_home else ' class="calm-hide"'
-    # 2 faint wind-blown ember sparks peeling off lit Citadel Prow & Mindolluin beacons
-    # Outer gate class syncs strictly to each beacon's 70s lit window so sparks never drift while unlit.
+    # 2 faint wind-blown ember sparks peeling off lit Citadel Prow and Mindolluin beacons.
+    # Outer gate class syncs strictly to each beacon's 78s lit window so sparks never drift while unlit.
     sparks_xml = (
         f'\n      <g id="beacon-sparks"{calm_cls}>\n'
         '        <g class="beacon-spark-gate-1">'
@@ -341,47 +341,215 @@ def build_stars() -> str:
 
 
 def build_mountain_mist(is_home: bool) -> str:
-    """Drifting high mountain mist along the White Mountains ridge in Dark mode."""
-    op = "0.88" if is_home else "0.52"
+    """Subtle noise-carved moonlit mist drifting one-way behind the White Mountains ridges in Dark mode."""
+    op = "0.95" if is_home else "0.68"
+    # Each wisp has a static inner filter group so the browser caches the noise texture while drifting.
     wisps = [
-        (195, 340, 175, 28, 47.3, -11.4),
-        (430, 268, 195, 32, 61.7, -29.8),
-        (670, 196, 160, 26, 73.1, -44.2),
+        (220, 292, 210, 52, 103.0, -28.0),
+        (465, 224, 230, 56, 127.0, -71.0),
+        (690, 152, 195, 48, 149.0, -104.0),
     ]
     inner = "\n        ".join(
-        f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="url(#mountainMistGrad)" '
-        f'class="mist-drift" style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
+        f'<g class="mist-drift" style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s">'
+        f'<g filter="url(#nightMist)">'
+        f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="url(#mountainMistGrad)"/>'
+        f'<ellipse cx="{cx + 68}" cy="{cy - 10}" rx="{int(rx * 0.65)}" ry="{int(ry * 0.85)}" fill="url(#mountainMistGrad)" opacity="0.82"/>'
+        f"</g></g>"
         for cx, cy, rx, ry, dur, delay in wisps
     )
-    return f'<g id="mountain-mist" opacity="{op}" style="mix-blend-mode:screen">\n        {inner}\n      </g>'
+    return (
+        f'<g id="mountain-mist" mask="url(#nightMistMask)" opacity="{op}" style="mix-blend-mode:screen">\n'
+        f"        {inner}\n      </g>"
+    )
+
+
+def build_gondor_banners(is_dark: bool, is_home: bool) -> str:
+    """Lore-accurate sable (deep charcoal) Gondor pennants with pale White Tree motif and 1px poles."""
+    # (x_pole, y_top, pole_h, length, height, dur, delay)
+    banners = [
+        (950, 49, 10, 15, 6.0, 3.91, -0.43),   # White Tower spire tip (against open sky)
+        (912, 214, 11, 14, 5.4, 4.47, -1.62),  # Citadel upper parapet (between prow and tower)
+        (769, 578, 10, 14, 5.4, 4.93, -2.71),  # Left Great Gate tower battlement
+        (875, 578, 10, 14, 5.4, 5.29, -1.18),  # Right Great Gate tower battlement
+    ]
+    grp_op = "0.90" if is_dark else "0.88"
+    pole_stroke = "#7a8da8" if is_dark else "#3b424d"
+    body_fill = "#202836" if is_dark else "#1c2026"
+    edge_stroke = "#7e95b5" if is_dark else "#2f3640"
+    edge_width = "0.55" if is_dark else "0.35"
+    tree_fill = "#e4eefc" if is_dark else "#dce4ee"
+    tree_op = "0.92" if is_dark else "0.78"
+    items = []
+    for x, y, ph, ln, ht, dur, delay in banners:
+        mid_y = y + ht * 0.52
+        notch_x = x + ln - 2.6
+        tree_x = x + ln * 0.36
+        tree_y = y + ht * 0.48
+        items.append(
+            f"<g>"
+            f'<line x1="{x}" y1="{y - 1}" x2="{x}" y2="{y + ph}" stroke="{pole_stroke}" stroke-width="0.95" stroke-linecap="round"/>'
+            f'<g class="banner-wave" style="animation-duration:{dur:.2f}s;animation-delay:{delay:.2f}s">'
+            f'<path d="M {x} {y} L {x + ln} {y + 0.8:.1f} L {notch_x:.1f} {mid_y:.1f} L {x + ln - 0.6:.1f} {y + ht:.1f} L {x} {y + ht + 0.4:.1f} Z" '
+            f'fill="{body_fill}" stroke="{edge_stroke}" stroke-width="{edge_width}" stroke-linejoin="round"/>'
+            f'<circle cx="{tree_x:.1f}" cy="{tree_y:.1f}" r="1.15" fill="{tree_fill}" opacity="{tree_op}"/>'
+            f'<line x1="{tree_x:.1f}" y1="{tree_y + 0.6:.1f}" x2="{tree_x:.1f}" y2="{tree_y + 2.2:.1f}" stroke="{tree_fill}" stroke-width="0.6" opacity="{tree_op}"/>'
+            f"</g></g>"
+        )
+    inner = "\n      ".join(items)
+    calm_cls = "" if is_home else ' class="calm-hide"'
+    return f'<g id="gondor-banners" opacity="{grp_op}"{calm_cls}>\n      {inner}\n    </g>'
 
 
 def build_birds() -> str:
-    """Distant white birds/eagles gliding slowly across the upper-left cerulean sky (Light Home)."""
+    """Graceful swept-wing soaring birds gliding slowly across the upper-left sky (Light mode)."""
+    hawk_path = (
+        "M -8.5 1.2 C -5.6 -1.6 -2.7 -1.9 -0.5 -0.3 "
+        "L 0 -1.0 L 0.5 -0.3 C 2.7 -1.9 5.6 -1.6 8.5 1.2 "
+        "C 5.4 -0.2 2.9 -0.3 0.8 0.9 L 0 1.8 L -0.8 0.9 "
+        "C -2.9 -0.3 -5.4 -0.2 -8.5 1.2 Z"
+    )
     # (x, y, scale, glide_dur, glide_delay, cls, flap_dur, flap_delay)
     birds = [
-        (180, 128, 1.00, 37.3, -5.2, "bird-a", 1.13, -0.21),
-        (215, 142, 0.82, 43.9, -16.8, "bird-b", 1.31, -0.64),
-        (520, 96, 0.75, 51.7, -27.4, "bird-a", 1.49, -0.97),
-        (555, 112, 0.68, 59.3, -41.1, "bird-b", 1.67, -0.38),
+        (180, 128, 0.92, 41.3, -5.2, "bird-a", 6.71, -0.91),
+        (215, 142, 0.74, 47.9, -16.8, "bird-b", 7.87, -2.64),
+        (520, 96, 0.68, 53.7, -27.4, "bird-a", 8.43, -3.47),
+        (555, 112, 0.60, 61.3, -41.1, "bird-b", 9.13, -1.38),
     ]
     out = []
     for x, y, sc, g_dur, g_del, cls, f_dur, f_del in birds:
         out.append(
             f'<g transform="translate({x},{y}) scale({sc:.2f})">'
             f'<g class="{cls}" style="animation-duration:{g_dur:.1f}s;animation-delay:{g_del:.1f}s">'
-            f'<path d="M -6 1 Q -3 -2.5 0 0 Q 3 -2.5 6 1" fill="none" stroke="#f5f8fc" '
-            f'stroke-width="1.3" stroke-linecap="round" class="bird-flap" '
+            f'<path d="{hawk_path}" fill="#455060" opacity="0.64" class="bird-flap" '
             f'style="animation-duration:{f_dur:.2f}s;animation-delay:{f_del:.2f}s"/>'
             f"</g></g>"
         )
     return "\n      ".join(out)
 
 
+def build_day_spindrift(is_home: bool) -> str:
+    """Powdery alpine snow spindrift whipping briskly off the snow-capped White Mountain peaks."""
+    op = "0.98" if is_home else "0.92"
+    # Exact summits from light-grid.png: (x, y, rx, ry, rot_deg, dur, delay, cls)
+    plumes = [
+        (838, 106, 78, 10.5, -10, 7.3, -1.2, "spindrift-a"),
+        (844, 110, 92, 12.0, -8, 9.1, -4.8, "spindrift-b"),
+        (460, 252, 68, 9.5, -9, 7.9, -2.6, "spindrift-b"),
+        (466, 256, 82, 11.0, -7, 9.7, -6.4, "spindrift-a"),
+        (114, 352, 54, 7.8, -8, 8.3, -1.9, "spindrift-a"),
+        (118, 356, 66, 9.0, -6, 10.1, -5.7, "spindrift-b"),
+        (1110, 22, 84, 11.0, -7, 7.7, -3.5, "spindrift-b"),
+    ]
+    inner = "\n      ".join(
+        f'<g transform="translate({x},{y}) rotate({rot})">'
+        f'<ellipse cx="0" cy="0" rx="{rx}" ry="{ry}" fill="url(#spindriftGrad)" class="{cls}" '
+        f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
+        f"</g>"
+        for x, y, rx, ry, rot, dur, delay, cls in plumes
+    )
+    return f'<g id="alpine-spindrift" opacity="{op}" style="mix-blend-mode:screen">\n      {inner}\n    </g>'
+
+
+def build_pelennor_grass_waves(is_home: bool) -> str:
+    """Sunlit golden wind-gusts (paired shadow trough + bright crest) sweeping across the Pelennor Fields."""
+    op = "0.94" if is_home else "0.84"
+    waves = [
+        (195, 628, 195, 22, -3, 10.7, -1.8, "pelennor-wave-a"),
+        (415, 668, 225, 26, -2, 12.9, -6.2, "pelennor-wave-b"),
+        (305, 708, 200, 24, -1, 11.3, -8.9, "pelennor-wave-a"),
+        (1055, 666, 205, 24, 2, 11.9, -3.9, "pelennor-wave-a"),
+        (1205, 646, 175, 22, 3, 13.7, -8.4, "pelennor-wave-b"),
+    ]
+    inner = "\n      ".join(
+        f'<g transform="translate({cx},{cy}) rotate({rot})">'
+        f'<g class="{cls}" style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s">'
+        f'<ellipse cx="-28" cy="5" rx="{int(rx * 0.92)}" ry="{int(ry * 0.85)}" fill="url(#pelennorShadowGrad)"/>'
+        f'<ellipse cx="14" cy="-3" rx="{rx}" ry="{ry}" fill="url(#pelennorWaveGrad)"/>'
+        f"</g></g>"
+        for cx, cy, rx, ry, rot, dur, delay, cls in waves
+    )
+    return f'<g id="pelennor-grass-waves" opacity="{op}">\n      {inner}\n    </g>'
+
+
+def build_pelennor_rider(is_home: bool) -> str:
+    """Distant Gondor mounted couriers with trailing road dust riding along the Pelennor road to the Great Gate."""
+    calm_cls = "" if is_home else ' class="calm-hide"'
+    rider_svg = (
+        '<ellipse cx="-9" cy="3.2" rx="11.5" ry="3.0" fill="url(#roadDustGrad)"/>'
+        '<path d="M -5.0 2.0 L -3.1 -1.0 L 1.0 -1.5 L 3.4 -3.0 L 4.8 -2.3 L 3.8 -0.8 L 2.4 0.6 L 3.4 3.6 '
+        'L 2.1 3.6 L 1.2 1.1 L -1.8 1.1 L -2.8 3.6 L -4.0 3.6 L -3.1 0.8 Z" fill="#232830"/>'
+        '<path d="M -1.0 -1.2 L 0.2 -4.8 L 1.7 -4.6 L 1.1 -1.2 Z" fill="#161b22"/>'
+        '<path d="M -0.8 -4.1 Q -3.4 -2.6 -5.2 -1.4 L -1.4 -1.2 Z" fill="#e6eef8" opacity="0.86"/>'
+    )
+    pair_svg = (
+        f"<g>{rider_svg}</g>"
+        f'<g transform="translate(-14, 2.2) scale(0.88)">{rider_svg}</g>'
+    )
+    return (
+        f'<g id="pelennor-rider"{calm_cls} opacity="0.92">\n'
+        f'      <g class="pelennor-rider-path">{pair_svg}</g>\n'
+        f'      <g class="pelennor-rider-west">{rider_svg}</g>\n'
+        f"    </g>"
+    )
+
+
+def build_day_city_smoke(is_home: bool) -> str:
+    """Curling blue-slate hearth smoke rising from lower-tier chimneys inside the White City (Light mode)."""
+    op = "0.94" if is_home else "0.84"
+    vents = [
+        (680, 566, 12.0, 7.2, 11.3, -1.4),
+        (748, 554, 13.0, 7.8, 12.7, -4.1),
+        (886, 574, 13.5, 8.0, 13.9, -7.3),
+        (1012, 564, 12.5, 7.4, 12.1, -9.8),
+        (1135, 578, 11.5, 6.8, 14.3, -2.9),
+    ]
+    out = []
+    for cx, cy, rx, ry, dur, d0 in vents:
+        for p in range(3):
+            delay = d0 - p * (dur / 3.0)
+            out.append(
+                f'<g transform="translate({cx},{cy})">'
+                f'<ellipse cx="0" cy="0" rx="{rx + p * 1.4:.1f}" ry="{ry + p * 0.8:.1f}" fill="url(#citySmokeGrad)" '
+                f'class="city-smoke" style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
+                f"</g>"
+            )
+    return f'<g id="city-hearth-smoke" opacity="{op}">\n      ' + "\n      ".join(out) + "\n    </g>"
+
+
+def build_night_pelennor_patrol(is_home: bool) -> str:
+    """Tiny torch-lit Gondor night-watch patrol riding along the dark Pelennor road into the Great Gate + gate embers."""
+    calm_cls = "" if is_home else ' class="calm-hide"'
+    embers = [
+        (778, 626, 1.1, 6.3, -1.2, "beacon-spark-a"),
+        (782, 624, 0.9, 7.9, -4.1, "beacon-spark-b"),
+        (860, 626, 1.1, 6.9, -2.6, "beacon-spark-b"),
+        (864, 624, 0.9, 8.3, -5.4, "beacon-spark-a"),
+    ]
+    ember_xml = "\n      ".join(
+        f'<g transform="translate({x},{y})">'
+        f'<circle cx="0" cy="0" r="{r:.1f}" fill="#ffd27a" class="{cls}" '
+        f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
+        f"</g>"
+        for x, y, r, dur, delay, cls in embers
+    )
+    return (
+        f'<g id="night-pelennor-patrol"{calm_cls} style="mix-blend-mode:screen">\n'
+        f'      <g class="night-patrol-path">\n'
+        f'        <ellipse cx="-3" cy="3.5" rx="14" ry="4.5" fill="url(#torchHalo)" opacity="0.55"/>\n'
+        f'        <circle cx="2" cy="-1.5" r="7.5" fill="url(#torchHalo)" class="torch-a"/>\n'
+        f'        <circle cx="2" cy="-1.5" r="1.4" fill="#fff2c2"/>\n'
+        f'        <circle cx="-11" cy="0.5" r="6.2" fill="url(#torchHalo)" class="torch-b"/>\n'
+        f'        <circle cx="-11" cy="0.5" r="1.15" fill="#ffd884"/>\n'
+        f"      </g>\n"
+        f"      {ember_xml}\n"
+        f"    </g>"
+    )
+
+
 def render_svg(b64_img: str, variant: str, surface: str) -> str:
     is_dark = variant == "dark"
     is_home = surface == "home"
-    y_shift = -46 if is_home else 0
+    y_shift = -38 if is_home else 0
 
     base_bg = "#0c1017" if is_dark else "#eaedf2"
     img_filter = "" if is_dark else ' filter="url(#dayRichness)"'
@@ -390,40 +558,75 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
         extra_fade = '<rect x="0" y="545" width="1344" height="211" fill="url(#homeBottomFade)"/>'
         surface_grad = f"""    <linearGradient id="homeBottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="{base_bg}" stop-opacity="0"/>
-      <stop offset="48%" stop-color="{base_bg}" stop-opacity="0.72"/>
-      <stop offset="84%" stop-color="{base_bg}" stop-opacity="0.98"/>
+      <stop offset="40%" stop-color="{base_bg}" stop-opacity="0.62"/>
+      <stop offset="66%" stop-color="{base_bg}" stop-opacity="0.93"/>
+      <stop offset="77%" stop-color="{base_bg}" stop-opacity="1"/>
       <stop offset="100%" stop-color="{base_bg}" stop-opacity="1"/>
     </linearGradient>"""
     else:
         extra_fade = '<rect x="0" y="0" width="1344" height="756" fill="url(#chatVignette)"/>'
         surface_grad = f"""    <radialGradient id="chatVignette" cx="50%" cy="48%" r="74%">
-      <stop offset="0%" stop-color="{base_bg}" stop-opacity="{0.22 if is_dark else 0.05}"/>
-      <stop offset="72%" stop-color="{base_bg}" stop-opacity="{0.34 if is_dark else 0.12}"/>
-      <stop offset="100%" stop-color="{base_bg}" stop-opacity="{0.58 if is_dark else 0.24}"/>
+      <stop offset="0%" stop-color="{base_bg}" stop-opacity="{0.16 if is_dark else 0.05}"/>
+      <stop offset="72%" stop-color="{base_bg}" stop-opacity="{0.32 if is_dark else 0.12}"/>
+      <stop offset="100%" stop-color="{base_bg}" stop-opacity="{0.56 if is_dark else 0.24}"/>
     </radialGradient>"""
+
+    skyline_mask = """    <!-- Mountain Skyline Mask (clouds and mist pass cleanly behind the White Mountains and Citadel spire) -->
+    <mask id="mountainSkyMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1344" height="756">
+      <rect x="0" y="0" width="1344" height="756" fill="#000000"/>
+      <path d="M 0 0 L 1070 0 L 975 110 L 950 48 L 938 115 L 880 120 L 840 105 L 745 180 L 580 265 L 462 248 L 322 290 L 185 375 L 116 350 L 36 365 L 0 385 Z"
+            fill="#ffffff"/>
+    </mask>"""
 
     if is_dark:
         beacons_xml = build_beacons_of_gondor(is_home)
         torches_xml = build_city_torches()
         stars_xml = build_stars()
         mist_xml = build_mountain_mist(is_home)
-        torch_op = "1" if is_home else "0.74"
-        beacon_op = "1" if is_home else "0.52"
+        torch_op = "1" if is_home else "0.82"
+        beacon_op = "1" if is_home else "0.72"
 
-        defs_mode = """    <filter id="blurTight" x="-30%" y="-30%" width="160%" height="160%">
+        shooting_star_grad = """
+    <linearGradient id="shootingStarTail" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f4f9ff" stop-opacity="0.92"/>
+      <stop offset="30%" stop-color="#c8e2ff" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#8eb8eb" stop-opacity="0"/>
+    </linearGradient>"""
+
+        defs_mode = f"""    <filter id="blurTight" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="1.5"/>
     </filter>
+    <filter id="nightMist" x="-10%" y="-20%" width="120%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.010 0.022" numOctaves="2" seed="29" result="rawNoise"/>
+      <feColorMatrix in="rawNoise" type="matrix"
+        values="0 0 0 0 0
+                0 0 0 0 0
+                0 0 0 0 0
+                3.0 0 0 0 -0.82" result="mistAlpha"/>
+      <feComposite in="SourceGraphic" in2="mistAlpha" operator="in" result="textured"/>
+      <feGaussianBlur in="textured" stdDeviation="2.0"/>
+    </filter>
 
-    <!-- Night Twilight, Mist, Torch & Beacon Gradients -->
+    <filter id="maskFeather" x="-5%" y="-5%" width="110%" height="110%">
+      <feGaussianBlur stdDeviation="4.5"/>
+    </filter>
+    <!-- Feathered Mountain Ridge Mask (moonlit mist melts softly behind the White Mountains) -->
+    <mask id="nightMistMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1344" height="756">
+      <rect x="0" y="0" width="1344" height="756" fill="#000000"/>
+      <path d="M 0 0 L 1070 0 L 975 112 L 950 48 L 938 115 L 885 124 L 840 108 L 745 182 L 665 224 L 582 272 L 520 276 L 462 252 L 418 272 L 375 298 L 322 294 L 270 326 L 212 342 L 178 372 L 116 354 L 82 376 L 36 368 L 0 385 Z"
+            fill="#ffffff" filter="url(#maskFeather)"/>
+    </mask>
+
+    <!-- Night Twilight, Mist, Torch and Beacon Gradients -->
     <linearGradient id="nightCityGlaze" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
       <stop offset="28%" stop-color="#4e6485" stop-opacity="0.36"/>
       <stop offset="100%" stop-color="#2c3f5e" stop-opacity="0.56"/>
     </linearGradient>
     <radialGradient id="mountainMistGrad" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#a8c0de" stop-opacity="0.16"/>
-      <stop offset="58%" stop-color="#6e89ad" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#334866" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#9fb6d6" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#84a0c4" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#4a6485" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="beaconHalo" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#ffcf5c" stop-opacity="0.92"/>
@@ -440,65 +643,60 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <stop offset="0%" stop-color="#ffd479" stop-opacity="0.78"/>
       <stop offset="45%" stop-color="#e88224" stop-opacity="0.30"/>
       <stop offset="100%" stop-color="#9e3808" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="shootingStarTail" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#f4f9ff" stop-opacity="0.92"/>
-      <stop offset="30%" stop-color="#c8e2ff" stop-opacity="0.44"/>
-      <stop offset="100%" stop-color="#8eb8eb" stop-opacity="0"/>
-    </linearGradient>"""
+    </radialGradient>{shooting_star_grad}"""
 
-        calm_only_css = "" if is_home else "\n    .calm-only { display: none; }\n    .beacon-ambient { opacity: 0.85; }"
+        calm_only_css = "" if is_home else "\n    .calm-only { display: none; }\n    .beacon-ambient { opacity: 0.92; }"
         beacon_css = f"""    @keyframes beacon1 {{
-      0%, 8% {{ opacity: 0; transform: scale(0.75); }}
-      10.5% {{ opacity: 1; transform: scale(1.18); }}
-      13%, 80% {{ opacity: 0.95; transform: scale(1); }}
-      90%, 100% {{ opacity: 0; transform: scale(0.85); }}
+      0%, 4% {{ opacity: 0; transform: scale(0.84); }}
+      7% {{ opacity: 1; transform: scale(1.07); }}
+      10%, 84% {{ opacity: 0.95; transform: scale(1); }}
+      92%, 100% {{ opacity: 0; transform: scale(0.88); }}
     }}
     @keyframes beacon2 {{
-      0%, 14% {{ opacity: 0; transform: scale(0.75); }}
-      16.5% {{ opacity: 1; transform: scale(1.18); }}
-      19%, 82% {{ opacity: 0.95; transform: scale(1); }}
-      91%, 100% {{ opacity: 0; transform: scale(0.85); }}
+      0%, 9% {{ opacity: 0; transform: scale(0.84); }}
+      12% {{ opacity: 1; transform: scale(1.07); }}
+      15%, 85% {{ opacity: 0.95; transform: scale(1); }}
+      93%, 100% {{ opacity: 0; transform: scale(0.88); }}
     }}
     @keyframes beacon3 {{
-      0%, 23% {{ opacity: 0; transform: scale(0.75); }}
-      25.5% {{ opacity: 1; transform: scale(1.18); }}
-      28%, 84% {{ opacity: 0.95; transform: scale(1); }}
-      92%, 100% {{ opacity: 0; transform: scale(0.85); }}
+      0%, 14% {{ opacity: 0; transform: scale(0.84); }}
+      17% {{ opacity: 1; transform: scale(1.07); }}
+      20%, 86% {{ opacity: 0.95; transform: scale(1); }}
+      94%, 100% {{ opacity: 0; transform: scale(0.88); }}
     }}
     @keyframes beacon4 {{
-      0%, 30% {{ opacity: 0; transform: scale(0.75); }}
-      32.5% {{ opacity: 1; transform: scale(1.18); }}
-      35%, 86% {{ opacity: 0.95; transform: scale(1); }}
-      93%, 100% {{ opacity: 0; transform: scale(0.85); }}
+      0%, 19% {{ opacity: 0; transform: scale(0.84); }}
+      22% {{ opacity: 1; transform: scale(1.07); }}
+      25%, 87% {{ opacity: 0.95; transform: scale(1); }}
+      95%, 100% {{ opacity: 0; transform: scale(0.88); }}
     }}
     @keyframes beacon5 {{
-      0%, 40% {{ opacity: 0; transform: scale(0.75); }}
-      42.5% {{ opacity: 1; transform: scale(1.18); }}
-      45%, 88% {{ opacity: 0.95; transform: scale(1); }}
-      94%, 100% {{ opacity: 0; transform: scale(0.85); }}
+      0%, 24% {{ opacity: 0; transform: scale(0.84); }}
+      27% {{ opacity: 1; transform: scale(1.07); }}
+      30%, 88% {{ opacity: 0.95; transform: scale(1); }}
+      96%, 100% {{ opacity: 0; transform: scale(0.88); }}
     }}
     @keyframes beacon6 {{
-      0%, 49% {{ opacity: 0; transform: scale(0.75); }}
-      51.5% {{ opacity: 1; transform: scale(1.18); }}
-      54%, 90% {{ opacity: 0.95; transform: scale(1); }}
-      96%, 100% {{ opacity: 0; transform: scale(0.85); }}
+      0%, 29% {{ opacity: 0; transform: scale(0.84); }}
+      32% {{ opacity: 1; transform: scale(1.07); }}
+      35%, 89% {{ opacity: 0.95; transform: scale(1); }}
+      97%, 100% {{ opacity: 0; transform: scale(0.88); }}
     }}
-    .beacon-1 {{ transform-box: fill-box; transform-origin: center; animation: beacon1 70s ease-in-out infinite -7s; }}
-    .beacon-2 {{ transform-box: fill-box; transform-origin: center; animation: beacon2 70s ease-in-out infinite -7s; }}
-    .beacon-3 {{ transform-box: fill-box; transform-origin: center; animation: beacon3 70s ease-in-out infinite -7s; }}
-    .beacon-4 {{ transform-box: fill-box; transform-origin: center; animation: beacon4 70s ease-in-out infinite -7s; }}
-    .beacon-5 {{ transform-box: fill-box; transform-origin: center; animation: beacon5 70s ease-in-out infinite -7s; }}
-    .beacon-6 {{ transform-box: fill-box; transform-origin: center; animation: beacon6 70s ease-in-out infinite -7s; }}
+    .beacon-1 {{ transform-box: fill-box; transform-origin: center; animation: beacon1 78s ease-in-out infinite -2s; }}
+    .beacon-2 {{ transform-box: fill-box; transform-origin: center; animation: beacon2 78s ease-in-out infinite -2s; }}
+    .beacon-3 {{ transform-box: fill-box; transform-origin: center; animation: beacon3 78s ease-in-out infinite -2s; }}
+    .beacon-4 {{ transform-box: fill-box; transform-origin: center; animation: beacon4 78s ease-in-out infinite -2s; }}
+    .beacon-5 {{ transform-box: fill-box; transform-origin: center; animation: beacon5 78s ease-in-out infinite -2s; }}
+    .beacon-6 {{ transform-box: fill-box; transform-origin: center; animation: beacon6 78s ease-in-out infinite -2s; }}
     @keyframes beaconSparkGate1 {{
-      0%, 11% {{ opacity: 0; }}
-      14%, 79% {{ opacity: 1; }}
-      88%, 100% {{ opacity: 0; }}
+      0%, 6% {{ opacity: 0; }}
+      10%, 84% {{ opacity: 1; }}
+      91%, 100% {{ opacity: 0; }}
     }}
     @keyframes beaconSparkGate2 {{
-      0%, 17% {{ opacity: 0; }}
-      20%, 81% {{ opacity: 1; }}
-      89%, 100% {{ opacity: 0; }}
+      0%, 11% {{ opacity: 0; }}
+      15%, 85% {{ opacity: 1; }}
+      92%, 100% {{ opacity: 0; }}
     }}
     @keyframes beaconSparkA {{
       0% {{ transform: translate(0px, 0px) scale(0.7); opacity: 0; }}
@@ -514,25 +712,51 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       80% {{ transform: translate(-26px, -32px) scale(0.78); opacity: 0.20; }}
       100% {{ transform: translate(-36px, -46px) scale(0.42); opacity: 0; }}
     }}
-    .beacon-spark-gate-1 {{ animation: beaconSparkGate1 70s ease-in-out infinite -7s; }}
-    .beacon-spark-gate-2 {{ animation: beaconSparkGate2 70s ease-in-out infinite -7s; }}
+    .beacon-spark-gate-1 {{ animation: beaconSparkGate1 78s ease-in-out infinite -2s; }}
+    .beacon-spark-gate-2 {{ animation: beaconSparkGate2 78s ease-in-out infinite -2s; }}
     .beacon-spark-a {{ transform-box: fill-box; transform-origin: center; animation: beaconSparkA 6.7s ease-out infinite -1.9s; }}
     .beacon-spark-b {{ transform-box: fill-box; transform-origin: center; animation: beaconSparkB 8.3s ease-out infinite -4.3s; }}
-    /* Faint Shooting Star High Above Mindolluin (47s cycle, -11s delay, ~1.3s streak) */
+    /* Faint Shooting Star Above the Western White Mountains (47s cycle, -11s delay, ~1.3s streak) */
     @keyframes shootingStar {{
       0%, 38.0% {{ transform: translate(0px, 0px); opacity: 0; }}
       38.6% {{ transform: translate(-36px, 13.5px); opacity: 0.78; }}
       39.9% {{ transform: translate(-128px, 48px); opacity: 0.58; }}
       40.8%, 100% {{ transform: translate(-185px, 69px); opacity: 0; }}
     }}
-    .shooting-star-streak {{ animation: shootingStar 47s linear infinite -11s; }}{calm_only_css}"""
-
+    .shooting-star-streak {{ animation: shootingStar 47s linear infinite -11s; }}
+    @keyframes bannerWave {{
+      0%, 100% {{ transform: skewY(0deg) scaleX(1); }}
+      38% {{ transform: skewY(3.5deg) scaleX(0.90); }}
+      72% {{ transform: skewY(1.2deg) scaleX(0.96); }}
+    }}
+    @keyframes nightPatrolPath {{
+      0%, 24% {{ transform: translate(652px, 708px) scale(0.92); opacity: 0; }}
+      30% {{ transform: translate(674px, 696px) scale(0.86); opacity: 0.94; }}
+      46% {{ transform: translate(716px, 678px) scale(0.76); opacity: 0.96; }}
+      64% {{ transform: translate(768px, 662px) scale(0.64); opacity: 0.90; }}
+      78% {{ transform: translate(814px, 650px) scale(0.54); opacity: 0; }}
+      100% {{ transform: translate(814px, 650px) scale(0.54); opacity: 0; }}
+    }}
+    .night-patrol-path {{ animation: nightPatrolPath 67s linear infinite -24s; }}
+    .banner-wave {{ transform-box: fill-box; transform-origin: left center; animation: bannerWave 4.4s ease-in-out infinite; }}{calm_only_css}"""
+        reduced_ambient = "" if is_home else "\n      .beacon-ambient { opacity: 0.84; }"
         reduced_beacons = (
             ".beacon-1, .beacon-2, .beacon-3, .beacon-4, .beacon-5, .beacon-6 { opacity: 0.92; transform: none; }\n"
-            "      .beacon-spark-a, .beacon-spark-b { opacity: 0; display: none; }\n"
-            "      .shooting-star-streak { opacity: 0; display: none; }"
-            + ("" if is_home else "\n      .beacon-ambient { opacity: 0.72; }")
+            "      .beacon-spark-a, .beacon-spark-b, .night-patrol-path { opacity: 0; display: none; }\n"
+            f"      .shooting-star-streak {{ opacity: 0; display: none; }}{reduced_ambient}"
         )
+        calm_star_cls = "" if is_home else ' class="calm-hide"'
+        shooting_star_xml = f"""
+      <!-- Faint shooting star above the western White Mountains -->
+      <g id="shooting-star" opacity="0.62"{calm_star_cls}>
+        <g transform="translate(620,80)">
+          <g class="shooting-star-streak">
+            <line x1="0" y1="0" x2="62" y2="-23" stroke="url(#shootingStarTail)" stroke-width="1.35" stroke-linecap="round"/>
+            <circle cx="0" cy="0" r="1.45" fill="#f7fbff"/>
+          </g>
+        </g>
+      </g>"""
+        dark_banners_xml = f"\n\n    <!-- 6. Subtle Sable Gondor Banners & Night Pelennor Patrol -->\n    {build_gondor_banners(is_dark=True, is_home=is_home)}\n    {build_night_pelennor_patrol(is_home)}"
 
         style_mode = f"""    /* Night Stars, High Mountain Mist, Asynchronous Torches and Beacons of Gondor */
     @keyframes starTwinkle {{
@@ -540,8 +764,10 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       50% {{ opacity: 1; transform: scale(1.22); }}
     }}
     @keyframes mistDrift {{
-      0%, 100% {{ transform: translate(-26px, 2px); opacity: 0.42; }}
-      50% {{ transform: translate(34px, -4px); opacity: 0.86; }}
+      0% {{ transform: translateX(-220px); opacity: 0; }}
+      14% {{ opacity: 0.92; }}
+      84% {{ opacity: 0.86; }}
+      100% {{ transform: translateX(340px); opacity: 0; }}
     }}
     @keyframes torchA {{
       0%, 100% {{ opacity: 0.64; }}
@@ -562,50 +788,37 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       84% {{ opacity: 0.68; }}
     }}
     @keyframes beaconHaloFlicker {{
-      0%, 100% {{ transform: scale(0.93); opacity: 0.84; }}
-      38% {{ transform: scale(1.09); opacity: 1.0; }}
-      72% {{ transform: scale(0.97); opacity: 0.89; }}
+      0%, 100% {{ opacity: 0.84; }}
+      42% {{ opacity: 1.0; }}
+      76% {{ opacity: 0.89; }}
     }}
     @keyframes beaconCoreFlicker {{
-      0%, 100% {{ transform: scale(0.95); opacity: 0.90; }}
-      31% {{ transform: scale(1.06); opacity: 1.0; }}
-      64% {{ transform: scale(0.92); opacity: 0.86; }}
-      84% {{ transform: scale(1.04); opacity: 0.98; }}
+      0%, 100% {{ transform: scale(0.96); opacity: 0.92; }}
+      34% {{ transform: scale(1.04); opacity: 1.0; }}
+      68% {{ transform: scale(0.96); opacity: 0.89; }}
     }}
 {beacon_css}
     .star-twinkle {{ transform-box: fill-box; transform-origin: center; animation: starTwinkle 5.4s ease-in-out infinite; }}
-    .mist-drift {{ animation: mistDrift 53s ease-in-out infinite; }}
+    .mist-drift {{ animation: mistDrift 127s linear infinite; }}
     .torch-a {{ animation: torchA 4.9s ease-in-out infinite; }}
     .torch-b {{ animation: torchB 6.1s ease-in-out infinite; }}
     .torch-c {{ animation: torchC 5.5s ease-in-out infinite; }}
-    .beacon-halo-flicker {{ transform-box: fill-box; transform-origin: center; animation: beaconHaloFlicker 1.9s ease-in-out infinite; }}
-    .beacon-core-flicker {{ transform-box: fill-box; transform-origin: center; animation: beaconCoreFlicker 1.7s ease-in-out infinite; }}
+    .beacon-halo-flicker {{ animation: beaconHaloFlicker 4.1s ease-in-out infinite; }}
+    .beacon-core-flicker {{ transform-box: fill-box; transform-origin: center; animation: beaconCoreFlicker 2.8s ease-in-out infinite; }}
 
     @media (prefers-reduced-motion: reduce) {{
       * {{ animation: none !important; }}
       .torch-a, .torch-b, .torch-c {{ opacity: 0.85; }}
       {reduced_beacons}
       .star-twinkle {{ opacity: 0.8; }}
-      .mist-drift {{ opacity: 0.58; }}
+      .mist-drift {{ transform: translateX(40px); opacity: 0.72; }}
     }}"""
-
-        calm_star_cls = "" if is_home else ' class="calm-hide"'
-        shooting_star_xml = f"""
-      <!-- Faint shooting star above Mindolluin -->
-      <g id="shooting-star" opacity="0.62"{calm_star_cls}>
-        <g transform="translate(620,80)">
-          <g class="shooting-star-streak">
-            <line x1="0" y1="0" x2="62" y2="-23" stroke="url(#shootingStarTail)" stroke-width="1.35" stroke-linecap="round"/>
-            <circle cx="0" cy="0" r="1.45" fill="#f7fbff"/>
-          </g>
-        </g>
-      </g>"""
 
         mode_fx = f"""
     <!-- 2. Cool Moonlit Night Glaze on limestone walls and plains -->
     <rect x="0" y="0" width="1344" height="756" fill="url(#nightCityGlaze)" style="mix-blend-mode:multiply"/>
 
-    <!-- 3. Starlit Sky & Drifting High Mountain Mist -->
+    <!-- 3. Starlit Sky and Drifting High Mountain Mist -->
     <g id="night-sky-fx" style="mix-blend-mode:screen">
       {stars_xml}{shooting_star_xml}
     </g>
@@ -619,10 +832,10 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     <!-- 5. The Beacons of Gondor -->
     <g id="beacons-of-gondor" opacity="{beacon_op}" style="mix-blend-mode:screen">
       {beacons_xml}
-    </g>"""
+    </g>{dark_banners_xml}"""
     else:
-        defs_mode = """    <filter id="mountainCloud" x="-25%" y="-35%" width="150%" height="170%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.022" numOctaves="3" seed="18" result="rawNoise"/>
+        defs_mode = f"""    <filter id="mountainCloud" x="-10%" y="-20%" width="120%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.022" numOctaves="2" seed="18" result="rawNoise"/>
       <feColorMatrix in="rawNoise" type="matrix"
         values="0 0 0 0 0
                 0 0 0 0 0
@@ -640,30 +853,68 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       </feComponentTransfer>
     </filter>
 
-    <!-- Mountain Skyline Mask (clouds pass cleanly behind the White Mountains and Citadel spire) -->
-    <mask id="mountainSkyMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1344" height="756">
-      <rect x="0" y="0" width="1344" height="756" fill="#000000"/>
-      <path d="M 0 0 L 1070 0 L 975 110 L 950 48 L 938 115 L 880 120 L 840 105 L 745 180 L 580 265 L 462 248 L 322 290 L 185 375 L 116 350 L 36 365 L 0 385 Z"
-            fill="#ffffff"/>
-    </mask>
+{skyline_mask}
 
     <!-- Day Cloud Gradient -->
-    <radialGradient id="dayCloudGrad" cx="50%" cy="44%" r="50%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.94"/>
-      <stop offset="50%" stop-color="#f2f7fc" stop-opacity="0.78"/>
-      <stop offset="80%" stop-color="#dceaf7" stop-opacity="0.34"/>
+    <radialGradient id="dayCloudGrad" cx="50%" cy="42%" r="52%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.56"/>
+      <stop offset="52%" stop-color="#eef5fc" stop-opacity="0.30"/>
+      <stop offset="84%" stop-color="#d8e6f5" stop-opacity="0.08"/>
       <stop offset="100%" stop-color="#cfe2f5" stop-opacity="0"/>
     </radialGradient>
-    <!-- Soft Pelennor Fields Cloud Shadow Gradient -->
+    <!-- Alpine Snow Spindrift, Feathered Sunbeams, Pelennor Grass Waves & Road Dust -->
+    <radialGradient id="spindriftGrad" cx="22%" cy="50%" r="74%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/>
+      <stop offset="38%" stop-color="#f0f7ff" stop-opacity="0.28"/>
+      <stop offset="76%" stop-color="#d4e4f5" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#c4d9f0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="daySunbeamCross" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fff6dc" stop-opacity="0"/>
+      <stop offset="28%" stop-color="#fff4d2" stop-opacity="0.24"/>
+      <stop offset="50%" stop-color="#fffbe8" stop-opacity="0.38"/>
+      <stop offset="72%" stop-color="#ffefc4" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffe7b0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="daySunbeamVert" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="26%" stop-color="#ffffff" stop-opacity="0.96"/>
+      <stop offset="78%" stop-color="#ffffff" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="daySunbeamMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1344" height="756">
+      <rect x="0" y="0" width="1344" height="680" fill="url(#daySunbeamVert)"/>
+    </mask>
     <radialGradient id="pelennorShadowGrad" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#28384a" stop-opacity="0.11"/>
-      <stop offset="56%" stop-color="#2c3e52" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#2c3e52" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#5d6636" stop-opacity="0.34"/>
+      <stop offset="58%" stop-color="#6d7644" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#7c8452" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pelennorWaveGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff7cf" stop-opacity="0.54"/>
+      <stop offset="56%" stop-color="#f0dc8c" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#d4c072" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="roadDustGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#d8ccb4" stop-opacity="0.78"/>
+      <stop offset="58%" stop-color="#c8bca4" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#b8ac94" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="citySmokeGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#5d6b7d" stop-opacity="0.58"/>
+      <stop offset="52%" stop-color="#788799" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#96a4b5" stop-opacity="0"/>
     </radialGradient>"""
 
         birds_xml = build_birds()
+        spindrift_xml = build_day_spindrift(is_home)
+        pelennor_waves_xml = build_pelennor_grass_waves(is_home)
+        rider_xml = build_pelennor_rider(is_home)
+        city_smoke_xml = build_day_city_smoke(is_home)
+        banners_xml = build_gondor_banners(is_dark=False, is_home=is_home)
         calm_day_cls = "" if is_home else ' class="calm-hide"'
-        home_day_css = """    @keyframes birdGlideA {
+        home_day_css = """
+    @keyframes birdGlideA {
       0% { transform: translate(-80px, 12px); opacity: 0; }
       14% { opacity: 0.9; }
       50% { transform: translate(110px, -18px); opacity: 0.9; }
@@ -678,85 +929,152 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       100% { transform: translate(-90px, -6px); opacity: 0; }
     }
     @keyframes birdFlap {
-      0%, 100% { transform: scaleY(1); }
-      22% { transform: scaleY(0.32); }
-      44% { transform: scaleY(0.96); }
-      65%, 88% { transform: scaleY(0.82); }
+      0%, 100% { transform: scaleY(0.92); }
+      6% { transform: scaleY(0.42); }
+      12% { transform: scaleY(1.0); }
+      18%, 94% { transform: scaleY(0.90); }
     }
     @keyframes bannerWave {
       0%, 100% { transform: skewY(0deg) scaleX(1); }
-      38% { transform: skewY(6deg) scaleX(0.86); }
-      72% { transform: skewY(2deg) scaleX(0.95); }
+      38% { transform: skewY(3.5deg) scaleX(0.90); }
+      72% { transform: skewY(1.2deg) scaleX(0.96); }
     }
+    @keyframes spindriftBlowA {
+      0% { transform: translate(0px, 2px) scaleX(0.55) scaleY(0.72); opacity: 0; }
+      18% { transform: translate(34px, -4px) scaleX(1.02) scaleY(0.98); opacity: 0.90; }
+      60% { transform: translate(102px, -14px) scaleX(1.52) scaleY(1.22); opacity: 0.52; }
+      100% { transform: translate(168px, -23px) scaleX(1.92) scaleY(1.40); opacity: 0; }
+    }
+    @keyframes spindriftBlowB {
+      0% { transform: translate(0px, 1px) scaleX(0.50) scaleY(0.68); opacity: 0; }
+      20% { transform: translate(40px, -5px) scaleX(1.08) scaleY(1.00); opacity: 0.86; }
+      62% { transform: translate(116px, -16px) scaleX(1.60) scaleY(1.26); opacity: 0.48; }
+      100% { transform: translate(188px, -26px) scaleX(2.00) scaleY(1.44); opacity: 0; }
+    }
+    @keyframes dayBeamA {
+      0%, 100% { transform: translateX(-16px); opacity: 0.30; }
+      50% { transform: translateX(18px); opacity: 0.96; }
+    }
+    @keyframes dayBeamB {
+      0%, 100% { transform: translateX(16px); opacity: 0.92; }
+      52% { transform: translateX(-16px); opacity: 0.28; }
+    }
+    @keyframes pelennorWaveA {
+      0% { transform: translateX(-120px) scaleX(0.90); opacity: 0; }
+      22% { opacity: 0.92; }
+      74% { opacity: 0.80; }
+      100% { transform: translateX(165px) scaleX(1.10); opacity: 0; }
+    }
+    @keyframes pelennorWaveB {
+      0% { transform: translateX(-110px) scaleX(0.92); opacity: 0; }
+      26% { opacity: 0.88; }
+      72% { opacity: 0.76; }
+      100% { transform: translateX(155px) scaleX(1.08); opacity: 0; }
+    }
+    @keyframes pelennorRiderPath {
+      0%, 6% { transform: translate(654px, 712px) scale(1.36); opacity: 0; }
+      14% { transform: translate(672px, 698px) scale(1.26); opacity: 0.96; }
+      38% { transform: translate(716px, 678px) scale(1.08); opacity: 0.98; }
+      62% { transform: translate(768px, 662px) scale(0.92); opacity: 0.92; }
+      78% { transform: translate(814px, 650px) scale(0.76); opacity: 0; }
+      100% { transform: translate(814px, 650px) scale(0.76); opacity: 0; }
+    }
+    .spindrift-a { transform-box: fill-box; transform-origin: left center; animation: spindriftBlowA 7.9s ease-out infinite; }
+    .spindrift-b { transform-box: fill-box; transform-origin: left center; animation: spindriftBlowB 9.7s ease-out infinite; }
+    .day-beam-a { animation: dayBeamA 13.7s ease-in-out infinite; }
+    .day-beam-b { animation: dayBeamB 17.3s ease-in-out infinite -5.2s; }
+    .pelennor-wave-a { transform-box: fill-box; transform-origin: center; animation: pelennorWaveA 11.3s ease-in-out infinite; }
+    .pelennor-wave-b { transform-box: fill-box; transform-origin: center; animation: pelennorWaveB 13.7s ease-in-out infinite; }
+    @keyframes pelennorRiderWest {
+      0%, 8% { transform: translate(260px, 616px) scale(0.84); opacity: 0; }
+      16% { transform: translate(310px, 634px) scale(0.90); opacity: 0.88; }
+      44% { transform: translate(435px, 668px) scale(1.00); opacity: 0.92; }
+      68% { transform: translate(620px, 682px) scale(1.06); opacity: 0.86; }
+      80%, 100% { transform: translate(678px, 692px) scale(1.08); opacity: 0; }
+    }
+    @keyframes citySmokeRise {
+      0% { transform: translate(0px, 0px) scale(0.58); opacity: 0; }
+      18% { transform: translate(11px, -14px) scale(0.96); opacity: 0.84; }
+      58% { transform: translate(29px, -37px) scale(1.55); opacity: 0.44; }
+      100% { transform: translate(48px, -58px) scale(2.05); opacity: 0; }
+    }
+    .pelennor-rider-path { animation: pelennorRiderPath 37s linear infinite -11s; }
+    .pelennor-rider-west { animation: pelennorRiderWest 43s linear infinite -19s; }
+    .city-smoke { transform-box: fill-box; transform-origin: center; animation: citySmokeRise 12.7s ease-out infinite; }
     .bird-a { animation: birdGlideA 43.9s ease-in-out infinite; }
     .bird-b { animation: birdGlideB 51.7s ease-in-out infinite; }
-    .bird-flap { transform-box: fill-box; transform-origin: center; animation: birdFlap 1.31s ease-in-out infinite; }
-    .banner-wave { transform-box: fill-box; transform-origin: left center; animation: bannerWave 2.53s ease-in-out infinite; }"""
+    .bird-flap { transform-box: fill-box; transform-origin: center; animation: birdFlap 6.7s ease-in-out infinite; }
+    .banner-wave { transform-box: fill-box; transform-origin: left center; animation: bannerWave 4.4s ease-in-out infinite; }"""
+        reduced_home_day = (
+            "\n      .bird-a { transform: translate(65px, -8px); opacity: 0.85; }"
+            "\n      .bird-b { transform: translate(115px, 4px); opacity: 0.80; }"
+            "\n      .spindrift-a, .spindrift-b { opacity: 0.36; transform: translate(32px, -4px) scaleX(1.1); }"
+            "\n      .day-beam-a, .day-beam-b { opacity: 0.54; transform: none; }"
+            "\n      .pelennor-wave-a, .pelennor-wave-b, .pelennor-rider-path, .pelennor-rider-west { opacity: 0; }"
+            "\n      .city-smoke { opacity: 0.28; transform: translate(12px, -15px); }"
+        )
         home_day_fx = f"""
-    <!-- 3. Distant Gliding White Birds / Eagles -->
-    <g id="sky-birds" opacity="0.82"{calm_day_cls}>
+
+    <!-- 2b. Alpine Snow Spindrift Whipping Off the White Mountains -->
+    {spindrift_xml}
+
+    <!-- 2c. Feathered Morning Sunlight Shafts Slanting Over the Citadel & Pelennor -->
+    <g id="day-sunbeams" mask="url(#daySunbeamMask)" opacity="{"0.90" if is_home else "0.74"}" style="mix-blend-mode:screen">
+      <g transform="translate(1070,-30) rotate(26)">
+        <rect x="0" y="0" width="230" height="740" fill="url(#daySunbeamCross)" class="day-beam-a"/>
+      </g>
+      <g transform="translate(840,-40) rotate(24)">
+        <rect x="0" y="0" width="210" height="720" fill="url(#daySunbeamCross)" class="day-beam-b"/>
+      </g>
+      <g transform="translate(610,-45) rotate(23)">
+        <rect x="0" y="0" width="185" height="700" fill="url(#daySunbeamCross)" class="day-beam-a" style="animation-delay:-6.8s"/>
+      </g>
+    </g>
+
+    <!-- 2d. Sunlit Wind-Waves Across the Pelennor Fields -->
+    {pelennor_waves_xml}
+
+    <!-- 3. Distant Soaring Birds -->
+    <g id="sky-birds" opacity="0.88"{calm_day_cls}>
       {birds_xml}
     </g>
 
-    <!-- 4. Tiny Fluttering White Gondor Banners -->
-    <g id="gondor-banners" fill="#f7f9fc" opacity="0.9"{calm_day_cls}>
-      <path d="M 949 58 L 958 55 L 956 60 L 949 61 Z" class="banner-wave" style="animation-duration:2.17s;animation-delay:-0.31s"/>
-      <path d="M 828 196 L 836 193 L 835 198 L 828 199 Z" class="banner-wave" style="animation-duration:2.53s;animation-delay:-1.14s"/>
-      <path d="M 800 594 L 807 592 L 806 596 L 800 597 Z" class="banner-wave" style="animation-duration:2.89s;animation-delay:-1.87s"/>
-      <path d="M 846 594 L 853 592 L 852 596 L 846 597 Z" class="banner-wave" style="animation-duration:3.19s;animation-delay:-0.73s"/>
-    </g>"""
+    <!-- 4. Tiny Fluttering Sable Gondor Banners & Lower-City Hearth Smoke -->
+    {banners_xml}
+    {city_smoke_xml}
 
-        style_mode = f"""    /* Day Clouds, Pelennor Cloud Shadows, Banners and Distant Gliding Birds */
+    <!-- 5. Distant Gondor Couriers on the Curving Pelennor Road -->
+    {rider_xml}"""
+
+        style_mode = f"""    /* Day Clouds, Banners and Distant Gliding Birds */
     @keyframes cloudFloat {{
-      0% {{ transform: translateX(-320px); opacity: 0; }}
-      10% {{ opacity: 0.9; }}
-      88% {{ opacity: 0.9; }}
-      100% {{ transform: translateX(1220px); opacity: 0; }}
-    }}
-    @keyframes pelennorShadowDrift {{
       0% {{ transform: translateX(-280px); opacity: 0; }}
-      12% {{ opacity: 1; }}
-      86% {{ opacity: 1; }}
-      100% {{ transform: translateX(1260px); opacity: 0; }}
+      12% {{ opacity: 0.92; }}
+      88% {{ opacity: 0.88; }}
+      100% {{ transform: translateX(1180px); opacity: 0; }}
     }}
-    .cloud-1 {{ animation: cloudFloat 149s linear infinite -37s; }}
-    .cloud-2 {{ animation: cloudFloat 181s linear infinite -109s; }}
-    .cloud-shadow-1 {{ animation: pelennorShadowDrift 79s linear infinite -23s; }}
-    .cloud-shadow-2 {{ animation: pelennorShadowDrift 113s linear infinite -67s; }}
-{home_day_css}
+    .cloud-1 {{ animation: cloudFloat 83s linear infinite -21s; }}
+    .cloud-2 {{ animation: cloudFloat 107s linear infinite -64s; }}{home_day_css}
 
     @media (prefers-reduced-motion: reduce) {{
       * {{ animation: none !important; }}
       .cloud-1 {{ transform: translateX(140px); opacity: 0.82; }}
-      .cloud-2 {{ transform: translateX(520px); opacity: 0.74; }}
-      .cloud-shadow-1 {{ transform: translateX(180px); opacity: 0.72; }}
-      .cloud-shadow-2 {{ transform: translateX(620px); opacity: 0.64; }}
-      .bird-a {{ transform: translate(65px, -8px); opacity: 0.85; }}
-      .bird-b {{ transform: translate(115px, 4px); opacity: 0.80; }}
+      .cloud-2 {{ transform: translateX(520px); opacity: 0.74; }}{reduced_home_day}
     }}"""
 
-        shadow_op = "0.95" if is_home else "0.68"
         mode_fx = f"""
-    <!-- 2. Soft Drifting Mountain Clouds behind the White Mountains (static inner filter for GPU cache) -->
+    <!-- 2. Soft Drifting Mountain Clouds behind the White Mountains -->
     <g id="day-clouds" mask="url(#mountainSkyMask)">
       <g class="cloud-1">
-        <g filter="url(#mountainCloud)">
-          <ellipse cx="160" cy="94" rx="165" ry="38" fill="url(#dayCloudGrad)"/>
-          <ellipse cx="235" cy="78" rx="115" ry="42" fill="url(#dayCloudGrad)"/>
-        </g>
+        <ellipse cx="145" cy="96" rx="145" ry="26" fill="url(#dayCloudGrad)"/>
+        <ellipse cx="228" cy="84" rx="108" ry="28" fill="url(#dayCloudGrad)"/>
+        <ellipse cx="305" cy="98" rx="92" ry="20" fill="url(#dayCloudGrad)"/>
       </g>
       <g class="cloud-2">
-        <g filter="url(#mountainCloud)">
-          <ellipse cx="140" cy="168" rx="145" ry="30" fill="url(#dayCloudGrad)" opacity="0.88"/>
-          <ellipse cx="205" cy="154" rx="95" ry="32" fill="url(#dayCloudGrad)" opacity="0.92"/>
-        </g>
+        <ellipse cx="130" cy="170" rx="132" ry="22" fill="url(#dayCloudGrad)" opacity="0.88"/>
+        <ellipse cx="205" cy="158" rx="95" ry="24" fill="url(#dayCloudGrad)" opacity="0.92"/>
+        <ellipse cx="272" cy="172" rx="76" ry="16" fill="url(#dayCloudGrad)" opacity="0.82"/>
       </g>
-    </g>
-
-    <!-- 2b. Ultra-Subtle Drifting Cloud Shadows across the Pelennor Plains -->
-    <g id="pelennor-cloud-shadows" opacity="{shadow_op}" style="mix-blend-mode:multiply">
-      <ellipse cx="140" cy="642" rx="235" ry="42" fill="url(#pelennorShadowGrad)" class="cloud-shadow-1"/>
-      <ellipse cx="180" cy="702" rx="285" ry="50" fill="url(#pelennorShadowGrad)" class="cloud-shadow-2"/>
     </g>{home_day_fx}"""
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice">

@@ -8,19 +8,19 @@
     "primary": "#1a477d",
     "primaryForeground": "#f6f8fb",
     "codeForeground": "#63440e",
-    "sidebar": "#dfe4ec",
-    "card": "#e4e8f0",
+    "sidebar": "#d1d9e6",
+    "card": "#f7f9fc",
     "homeGlow": "#4070a824",
-    "border": "#26314224",
-    "cardBorder": "#2631422e",
+    "border": "#2631423d",
+    "cardBorder": "#2631424d",
     "link": "#175285",
     "success": "#1f5e3b",
     "warning": "#824f05",
     "error": "#a62d26",
-    "sidebarStrong": "#d5dce6",
-    "cardStrong": "#dbe1eb",
-    "borderStrong": "#1e293b4a",
-    "cardBorderStrong": "#1e293b59"
+    "sidebarStrong": "#c3cde0",
+    "cardStrong": "#edf1f7",
+    "borderStrong": "#1e293b61",
+    "cardBorderStrong": "#1e293b73"
   },
   "syntax": {
     "comment": "#556070",
@@ -51,7 +51,7 @@
     "chat": {
       "src": "assets/minas-tirith-light-chat.svg",
       "rendering": "auto",
-      "opacity": 0.34
+      "opacity": 0.38
     }
   }
 }
